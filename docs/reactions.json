@@ -1703,5 +1703,676 @@
     "emoji": "🟤",
     "effect": "Оксид железа",
     "desc": "Железо окисляется кислородом."
+  },
+  {
+    "reactants": [
+      "F2",
+      "H2"
+    ],
+    "equation": "H₂ + F₂ → 2HF",
+    "name": "Фтороводород",
+    "emoji": "💨",
+    "effect": "Взрывная реакция",
+    "desc": "Фтор бурно реагирует с водородом."
+  },
+  {
+    "reactants": [
+      "F2",
+      "H2O"
+    ],
+    "equation": "2F₂ + 2H₂O → 4HF + O₂",
+    "name": "Фтор и вода",
+    "emoji": "⚠️",
+    "effect": "Окисление воды",
+    "desc": "Фтор вытесняет кислород из воды."
+  },
+  {
+    "reactants": [
+      "Br2",
+      "H2"
+    ],
+    "equation": "H₂ + Br₂ → 2HBr",
+    "name": "Бромоводород",
+    "emoji": "💨",
+    "effect": "Реакция на свету",
+    "desc": "Бром реагирует с водородом."
+  },
+  {
+    "reactants": [
+      "Br2",
+      "Na"
+    ],
+    "equation": "2Na + Br₂ → 2NaBr",
+    "name": "Бромид натрия",
+    "emoji": "🧂",
+    "effect": "Горение",
+    "desc": "Натрий реагирует с бромом."
+  },
+  {
+    "reactants": [
+      "Br2",
+      "Fe"
+    ],
+    "equation": "2Fe + 3Br₂ → 2FeBr₃",
+    "name": "Бромид железа",
+    "emoji": "🟤",
+    "effect": "Реакция",
+    "desc": "Железо и бром."
+  },
+  {
+    "reactants": [
+      "HF",
+      "NaOH"
+    ],
+    "equation": "HF + NaOH → NaF + H₂O",
+    "name": "Нейтрализация HF",
+    "emoji": "💧",
+    "effect": "Соль и вода",
+    "desc": "Плавиковая кислота нейтрализуется щёлочью."
+  },
+  {
+    "reactants": [
+      "HF",
+      "SiO2"
+    ],
+    "equation": "SiO₂ + 4HF → SiF₄↑ + 2H₂O",
+    "name": "Травление стекла",
+    "emoji": "🪟",
+    "effect": "Растворение SiO₂",
+    "desc": "HF растворяет оксид кремния (стекло)."
+  },
+  {
+    "reactants": [
+      "HBr",
+      "NaOH"
+    ],
+    "equation": "HBr + NaOH → NaBr + H₂O",
+    "name": "Нейтрализация HBr",
+    "emoji": "💧",
+    "effect": "Соль и вода",
+    "desc": "Бромоводород и щёлочь."
+  },
+  {
+    "reactants": [
+      "HBr",
+      "Zn"
+    ],
+    "equation": "Zn + 2HBr → ZnBr₂ + H₂↑",
+    "name": "Выделение водорода",
+    "emoji": "💨",
+    "effect": "Газ",
+    "desc": "Цинк и бромоводород."
+  },
+  {
+    "reactants": [
+      "HI",
+      "NaOH"
+    ],
+    "equation": "HI + NaOH → NaI + H₂O",
+    "name": "Нейтрализация HI",
+    "emoji": "💧",
+    "effect": "Соль и вода",
+    "desc": "Иодоводород и щёлочь."
+  },
+  {
+    "reactants": [
+      "HI",
+      "Zn"
+    ],
+    "equation": "Zn + 2HI → ZnI₂ + H₂↑",
+    "name": "Выделение водорода",
+    "emoji": "💨",
+    "effect": "Газ",
+    "desc": "Цинк и иодоводород."
+  },
+  {
+    "reactants": [
+      "HClO4",
+      "NaOH"
+    ],
+    "equation": "HClO₄ + NaOH → NaClO₄ + H₂O",
+    "name": "Нейтрализация",
+    "emoji": "💧",
+    "effect": "Соль и вода",
+    "desc": "Хлорная кислота и щёлочь."
+  },
+  {
+    "reactants": [
+      "H3PO4",
+      "NaOH"
+    ],
+    "equation": "H₃PO₄ + 3NaOH → Na₃PO₄ + 3H₂O",
+    "name": "Фосфат натрия",
+    "emoji": "💧",
+    "effect": "Нейтрализация",
+    "desc": "Фосфорная кислота и щёлочь."
+  },
+  {
+    "reactants": [
+      "H3PO4",
+      "Ca(OH)2"
+    ],
+    "equation": "2H₃PO₄ + 3Ca(OH)₂ → Ca₃(PO₄)₂ + 6H₂O",
+    "name": "Фосфат кальция",
+    "emoji": "🦴",
+    "effect": "Соль",
+    "desc": "Фосфорная кислота и гашёная известь."
+  },
+  {
+    "reactants": [
+      "H2CO3",
+      "NaOH"
+    ],
+    "equation": "H₂CO₃ + 2NaOH → Na₂CO₃ + 2H₂O",
+    "name": "Карбонат натрия",
+    "emoji": "💧",
+    "effect": "Нейтрализация",
+    "desc": "Угольная кислота и щёлочь."
+  },
+  {
+    "reactants": [
+      "H2SiO3",
+      "NaOH"
+    ],
+    "equation": "H₂SiO₃ + 2NaOH → Na₂SiO₃ + 2H₂O",
+    "name": "Силикат натрия",
+    "emoji": "💧",
+    "effect": "Нейтрализация",
+    "desc": "Кремниевая кислота и щёлочь."
+  },
+  {
+    "reactants": [
+      "H2C2O4",
+      "NaOH"
+    ],
+    "equation": "H₂C₂O₄ + 2NaOH → Na₂C₂O₄ + 2H₂O",
+    "name": "Оксалат натрия",
+    "emoji": "💧",
+    "effect": "Нейтрализация",
+    "desc": "Щавелевая кислота и щёлочь."
+  },
+  {
+    "reactants": [
+      "H2C2O4",
+      "KMnO4"
+    ],
+    "equation": "5H₂C₂O₄ + 2KMnO₄ + 3H₂SO₄ → …",
+    "name": "Титрование перманганатом",
+    "emoji": "🟣",
+    "effect": "Обесцвечивание",
+    "desc": "Классическая реакция щавелевой кислоты с KMnO₄."
+  },
+  {
+    "reactants": [
+      "SO3",
+      "H2O"
+    ],
+    "equation": "SO₃ + H₂O → H₂SO₄",
+    "name": "Серная кислота",
+    "emoji": "⚠️",
+    "effect": "Сильный нагрев",
+    "desc": "Оксид серы(VI) с водой даёт H₂SO₄."
+  },
+  {
+    "reactants": [
+      "SO3",
+      "NaOH"
+    ],
+    "equation": "SO₃ + 2NaOH → Na₂SO₄ + H₂O",
+    "name": "Сульфат натрия",
+    "emoji": "💧",
+    "effect": "Нейтрализация",
+    "desc": "SO₃ поглощается щёлочью."
+  },
+  {
+    "reactants": [
+      "NO",
+      "O2"
+    ],
+    "equation": "2NO + O₂ → 2NO₂",
+    "name": "Оксид азота(IV)",
+    "emoji": "🟤",
+    "effect": "Бурый газ",
+    "desc": "NO на воздухе буреет, образуя NO₂."
+  },
+  {
+    "reactants": [
+      "NO2",
+      "H2O"
+    ],
+    "equation": "3NO₂ + H₂O → 2HNO₃ + NO",
+    "name": "Азотная кислота",
+    "emoji": "💧",
+    "effect": "Кислота",
+    "desc": "NO₂ с водой даёт азотную кислоту."
+  },
+  {
+    "reactants": [
+      "NO2",
+      "NaOH"
+    ],
+    "equation": "2NO₂ + 2NaOH → NaNO₃ + NaNO₂ + H₂O",
+    "name": "Нитрат и нитрит",
+    "emoji": "💧",
+    "effect": "Поглощение",
+    "desc": "NO₂ поглощается щёлочью."
+  },
+  {
+    "reactants": [
+      "N2O",
+      "H2"
+    ],
+    "equation": "N₂O + H₂ → N₂ + H₂O",
+    "name": "Восстановление N₂O",
+    "emoji": "💨",
+    "effect": "Реакция",
+    "desc": "Веселящий газ восстанавливается водородом."
+  },
+  {
+    "reactants": [
+      "P2O5",
+      "H2O"
+    ],
+    "equation": "P₂O₅ + 3H₂O → 2H₃PO₄",
+    "name": "Фосфорная кислота",
+    "emoji": "💧",
+    "effect": "Сильное поглощение воды",
+    "desc": "Оксид фосфора — мощный осушитель."
+  },
+  {
+    "reactants": [
+      "Na2O",
+      "H2O"
+    ],
+    "equation": "Na₂O + H₂O → 2NaOH",
+    "name": "Гидроксид натрия",
+    "emoji": "🔥",
+    "effect": "Нагрев",
+    "desc": "Оксид натрия с водой даёт щёлочь."
+  },
+  {
+    "reactants": [
+      "Na2O",
+      "CO2"
+    ],
+    "equation": "Na₂O + CO₂ → Na₂CO₃",
+    "name": "Карбонат натрия",
+    "emoji": "⚪",
+    "effect": "Соль",
+    "desc": "Основный оксид и кислотный оксид."
+  },
+  {
+    "reactants": [
+      "Cr2O3",
+      "Al"
+    ],
+    "equation": "Cr₂O₃ + 2Al → 2Cr + Al₂O₃",
+    "name": "Алюминотермия",
+    "emoji": "🔥",
+    "effect": "Сильный нагрев",
+    "desc": "Восстановление хрома алюминием."
+  },
+  {
+    "reactants": [
+      "MnO2",
+      "HCl"
+    ],
+    "equation": "MnO₂ + 4HCl → MnCl₂ + Cl₂↑ + 2H₂O",
+    "name": "Получение хлора",
+    "emoji": "🟢",
+    "effect": "Газ Cl₂",
+    "desc": "Классический способ получения хлора в лаборатории."
+  },
+  {
+    "reactants": [
+      "MnO2",
+      "H2SO4"
+    ],
+    "equation": "2MnO₂ + 2H₂SO₄ → 2MnSO₄ + O₂↑ + 2H₂O",
+    "name": "Выделение кислорода",
+    "emoji": "💨",
+    "effect": "Газ O₂",
+    "desc": "Диоксид марганца при нагревании с кислотой."
+  },
+  {
+    "reactants": [
+      "Co",
+      "HCl"
+    ],
+    "equation": "Co + 2HCl → CoCl₂ + H₂↑",
+    "name": "Хлорид кобальта",
+    "emoji": "💨",
+    "effect": "Газ",
+    "desc": "Кобальт и соляная кислота."
+  },
+  {
+    "reactants": [
+      "Co",
+      "O2"
+    ],
+    "equation": "2Co + O₂ → 2CoO",
+    "name": "Оксид кобальта",
+    "emoji": "🔥",
+    "effect": "Окисление",
+    "desc": "Кобальт окисляется при нагревании."
+  },
+  {
+    "reactants": [
+      "Cr",
+      "O2"
+    ],
+    "equation": "4Cr + 3O₂ → 2Cr₂O₃",
+    "name": "Оксид хрома",
+    "emoji": "🔥",
+    "effect": "Окисление",
+    "desc": "Хром образует оксид."
+  },
+  {
+    "reactants": [
+      "Cr",
+      "HCl"
+    ],
+    "equation": "Cr + 2HCl → CrCl₂ + H₂↑",
+    "name": "Хлорид хрома",
+    "emoji": "💨",
+    "effect": "Газ",
+    "desc": "Хром и соляная кислота."
+  },
+  {
+    "reactants": [
+      "Ni",
+      "HCl"
+    ],
+    "equation": "Ni + 2HCl → NiCl₂ + H₂↑",
+    "name": "Хлорид никеля",
+    "emoji": "💨",
+    "effect": "Газ",
+    "desc": "Никель медленно реагирует с HCl."
+  },
+  {
+    "reactants": [
+      "Ni",
+      "O2"
+    ],
+    "equation": "2Ni + O₂ → 2NiO",
+    "name": "Оксид никеля",
+    "emoji": "🔥",
+    "effect": "Окисление",
+    "desc": "Никель окисляется при нагревании."
+  },
+  {
+    "reactants": [
+      "Ti",
+      "O2"
+    ],
+    "equation": "Ti + O₂ → TiO₂",
+    "name": "Оксид титана",
+    "emoji": "🔥",
+    "effect": "Окисление",
+    "desc": "Титан образует диоксид."
+  },
+  {
+    "reactants": [
+      "Ti",
+      "Cl2"
+    ],
+    "equation": "Ti + 2Cl₂ → TiCl₄",
+    "name": "Хлорид титана",
+    "emoji": "💨",
+    "effect": "Реакция",
+    "desc": "Титан и хлор."
+  },
+  {
+    "reactants": [
+      "V",
+      "O2"
+    ],
+    "equation": "4V + 5O₂ → 2V₂O₅",
+    "name": "Оксид ванадия",
+    "emoji": "🔥",
+    "effect": "Окисление",
+    "desc": "Ванадий окисляется до V₂O₅."
+  },
+  {
+    "reactants": [
+      "Sc",
+      "O2"
+    ],
+    "equation": "4Sc + 3O₂ → 2Sc₂O₃",
+    "name": "Оксид скандия",
+    "emoji": "🔥",
+    "effect": "Окисление",
+    "desc": "Скандий образует оксид."
+  },
+  {
+    "reactants": [
+      "Ga",
+      "O2"
+    ],
+    "equation": "4Ga + 3O₂ → 2Ga₂O₃",
+    "name": "Оксид галлия",
+    "emoji": "🔥",
+    "effect": "Окисление",
+    "desc": "Галлий окисляется."
+  },
+  {
+    "reactants": [
+      "Ga",
+      "HCl"
+    ],
+    "equation": "2Ga + 6HCl → 2GaCl₃ + 3H₂↑",
+    "name": "Хлорид галлия",
+    "emoji": "💨",
+    "effect": "Газ",
+    "desc": "Галлий и соляная кислота."
+  },
+  {
+    "reactants": [
+      "Ge",
+      "O2"
+    ],
+    "equation": "Ge + O₂ → GeO₂",
+    "name": "Оксид германия",
+    "emoji": "🔥",
+    "effect": "Окисление",
+    "desc": "Германий образует диоксид."
+  },
+  {
+    "reactants": [
+      "As",
+      "O2"
+    ],
+    "equation": "4As + 3O₂ → 2As₂O₃",
+    "name": "Оксид мышьяка",
+    "emoji": "⚠️",
+    "effect": "Окисление",
+    "desc": "Мышьяк окисляется (токсично!)."
+  },
+  {
+    "reactants": [
+      "LiOH",
+      "HCl"
+    ],
+    "equation": "LiOH + HCl → LiCl + H₂O",
+    "name": "Нейтрализация",
+    "emoji": "💧",
+    "effect": "Соль и вода",
+    "desc": "Гидроксид лития и HCl."
+  },
+  {
+    "reactants": [
+      "LiOH",
+      "CO2"
+    ],
+    "equation": "2LiOH + CO₂ → Li₂CO₃ + H₂O",
+    "name": "Поглощение CO₂",
+    "emoji": "🫧",
+    "effect": "Карбонат",
+    "desc": "LiOH используют для поглощения CO₂."
+  },
+  {
+    "reactants": [
+      "Mg(OH)2",
+      "HCl"
+    ],
+    "equation": "Mg(OH)₂ + 2HCl → MgCl₂ + 2H₂O",
+    "name": "Нейтрализация",
+    "emoji": "💧",
+    "effect": "Соль и вода",
+    "desc": "Гидроксид магния и кислота."
+  },
+  {
+    "reactants": [
+      "Mg(OH)2",
+      "H2SO4"
+    ],
+    "equation": "Mg(OH)₂ + H₂SO₄ → MgSO₄ + 2H₂O",
+    "name": "Сульфат магния",
+    "emoji": "💧",
+    "effect": "Соль",
+    "desc": "Образуется английская соль."
+  },
+  {
+    "reactants": [
+      "NH4OH",
+      "HCl"
+    ],
+    "equation": "NH₄OH + HCl → NH₄Cl + H₂O",
+    "name": "Хлорид аммония",
+    "emoji": "☁️",
+    "effect": "Соль",
+    "desc": "Нашатырный спирт и HCl."
+  },
+  {
+    "reactants": [
+      "NH4OH",
+      "H2SO4"
+    ],
+    "equation": "2NH₄OH + H₂SO₄ → (NH₄)₂SO₄ + 2H₂O",
+    "name": "Сульфат аммония",
+    "emoji": "💧",
+    "effect": "Соль",
+    "desc": "Аммиачная вода и серная кислота."
+  },
+  {
+    "reactants": [
+      "KCl",
+      "AgNO3"
+    ],
+    "equation": "KCl + AgNO₃ → AgCl↓ + KNO₃",
+    "name": "Осадок AgCl",
+    "emoji": "⚪",
+    "effect": "Белый осадок",
+    "desc": "Качественная реакция на хлорид-ион."
+  },
+  {
+    "reactants": [
+      "CaSO4",
+      "Na2CO3"
+    ],
+    "equation": "CaSO₄ + Na₂CO₃ → CaCO₃↓ + Na₂SO₄",
+    "name": "Обмен",
+    "emoji": "⚪",
+    "effect": "Осадок",
+    "desc": "Сульфат кальция и карбонат натрия."
+  },
+  {
+    "reactants": [
+      "MgSO4",
+      "NaOH"
+    ],
+    "equation": "MgSO₄ + 2NaOH → Mg(OH)₂↓ + Na₂SO₄",
+    "name": "Осадок гидроксида",
+    "emoji": "⚪",
+    "effect": "Белый осадок",
+    "desc": "Сульфат магния и щёлочь."
+  },
+  {
+    "reactants": [
+      "ZnSO4",
+      "NaOH"
+    ],
+    "equation": "ZnSO₄ + 2NaOH → Zn(OH)₂↓ + Na₂SO₄",
+    "name": "Гидроксид цинка",
+    "emoji": "⚪",
+    "effect": "Осадок",
+    "desc": "Сульфат цинка и щёлочь."
+  },
+  {
+    "reactants": [
+      "ZnSO4",
+      "BaCl2"
+    ],
+    "equation": "ZnSO₄ + BaCl₂ → BaSO₄↓ + ZnCl₂",
+    "name": "Осадок BaSO₄",
+    "emoji": "⚪",
+    "effect": "Белый осадок",
+    "desc": "Качественная реакция на сульфат."
+  },
+  {
+    "reactants": [
+      "Na2SO4",
+      "BaCl2"
+    ],
+    "equation": "Na₂SO₄ + BaCl₂ → BaSO₄↓ + 2NaCl",
+    "name": "Осадок BaSO₄",
+    "emoji": "⚪",
+    "effect": "Белый осадок",
+    "desc": "Сульфат натрия и хлорид бария."
+  },
+  {
+    "reactants": [
+      "C2H4",
+      "O2"
+    ],
+    "equation": "C₂H₄ + 3O₂ → 2CO₂ + 2H₂O",
+    "name": "Горение этилена",
+    "emoji": "🔥",
+    "effect": "Пламя",
+    "desc": "Этилен сгорает в кислороде."
+  },
+  {
+    "reactants": [
+      "C2H4",
+      "H2"
+    ],
+    "equation": "C₂H₄ + H₂ → C₂H₆",
+    "name": "Гидрирование",
+    "emoji": "➕",
+    "effect": "Присоединение",
+    "desc": "Этилен присоединяет водород."
+  },
+  {
+    "reactants": [
+      "C2H4",
+      "Br2"
+    ],
+    "equation": "C₂H₄ + Br₂ → C₂H₄Br₂",
+    "name": "Обесцвечивание брома",
+    "emoji": "🟠",
+    "effect": "Обесцвечивание",
+    "desc": "Качественная реакция на двойную связь."
+  },
+  {
+    "reactants": [
+      "C6H12O6",
+      "O2"
+    ],
+    "equation": "C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O",
+    "name": "Дыхание / горение глюкозы",
+    "emoji": "🔥",
+    "effect": "Энергия",
+    "desc": "Глюкоза окисляется до CO₂ и воды."
+  },
+  {
+    "reactants": [
+      "Kr",
+      "F2"
+    ],
+    "equation": "Kr + F₂ → KrF₂ (жёсткие условия)",
+    "name": "Фторид криптона",
+    "emoji": "⚡",
+    "effect": "Только в жёстких условиях",
+    "desc": "Криптон может образовать фторид при особых условиях."
   }
 ]
