@@ -51,13 +51,17 @@ let currentKey = null;
 let allKeys = [];
 
 // --- DOM ---
-const liquidEl = document.getElementById('liquid');
-const bubblesEl = document.getElementById('bubbles');
+const liquidSvg = document.getElementById('liquid-svg');
+const bubblesSvg = document.getElementById('bubbles-svg');
 const titleEl = document.getElementById('reaction-title');
 const descEl = document.getElementById('reaction-desc');
 const gridEl = document.getElementById('elements-grid');
 const labelsEl = document.getElementById('flask-labels');
 const searchInput = document.getElementById('search-input');
+
+// Геометрия SVG: дно тела y=248, верх тела ~y=95, высота тела ~153
+const LIQUID_BOTTOM = 248;
+const LIQUID_MAX_H = 140; // сколько px вверх от дна при полной заливке
 
 // --- Утилиты ---
 function haptic(type = 'light') {
@@ -157,7 +161,14 @@ async function loadData() {
         console.log(`Загружено: ${Object.keys(database).length} веществ, ${Object.keys(reactionsMap).length} реакций, в сетке ${allKeys.length}`);
     } catch (err) {
         console.error(err);
-        gridEl.innerHTML = `<div class="loading">Не удалось загрузить данные.<br>${err.message}</div>`;
+        const tip = location.protocol === 'file:'
+            ? 'Не открывай index.html двойным кликом.<br>Запусти: <b>python serve.py</b><br>и зайди на http://localhost:8000'
+            : err.message;
+        if (gridEl) gridEl.innerHTML = `<div class="loading">Не удалось загрузить данные.<br>${tip}</div>`;
+        if (titleEl) titleEl.textContent = 'Ошибка загрузки';
+        if (descEl) descEl.textContent = location.protocol === 'file:'
+            ? 'Нужен локальный сервер (python serve.py)'
+            : String(err.message || err);
     }
 }
 
@@ -210,31 +221,42 @@ function openInfo(key) {
     const data = database[key];
     if (!data) return;
 
-    document.getElementById('info-symbol').textContent = data.sym;
-    document.getElementById('info-symbol').style.color = data.color;
+    const symEl = document.getElementById('info-symbol');
+    symEl.textContent = data.sym;
+    symEl.style.color = data.color;
+    symEl.style.borderColor = data.color;
+
     document.getElementById('info-name').textContent = data.name;
     document.getElementById('info-type').textContent = data.type;
     document.getElementById('info-desc').textContent = data.desc;
 
     const tags = document.getElementById('info-reacts');
+    const empty = document.getElementById('info-reacts-empty');
     tags.innerHTML = '';
-    if (data.reacts && data.reacts.length) {
-        data.reacts.slice(0, 24).forEach(rk => {
-            const partner = database[rk];
+
+    const list = (data.reacts || []).filter(k => database[k]);
+    if (!list.length) {
+        if (empty) empty.style.display = 'block';
+    } else {
+        if (empty) empty.style.display = 'none';
+        list.forEach(rk => {
+            const d = database[rk];
             const tag = document.createElement('span');
             tag.className = 'tag';
-            tag.textContent = partner ? partner.sym : rk;
-            tag.title = partner ? partner.name : rk;
+            tag.textContent = d.sym || rk;
+            tag.title = d.name;
             tag.onclick = () => openInfo(rk);
             tags.appendChild(tag);
         });
-    } else {
-        tags.innerHTML = '<span class="tag">Нет данных о реакциях</span>';
     }
 
     const btn = document.getElementById('add-to-flask-btn');
-    btn.disabled = flask.length >= 2 && !flask.includes(key);
-    btn.onclick = () => addToFlask(key);
+    if (btn) {
+        btn.onclick = () => {
+            addToFlask(key);
+            switchView('lab');
+        };
+    }
 
     switchView('info');
 }
@@ -259,49 +281,59 @@ function addToFlask(key) {
 
 function resetFlask() {
     flask = [];
+    if (bubblesSvg) bubblesSvg.innerHTML = '';
     updateFlaskUI();
-    haptic('light');
+    haptic('medium');
+}
+
+function setLiquid(heightPct, color) {
+    // heightPct: 0..1 от дна
+    if (!liquidSvg) return;
+    const h = Math.max(0, Math.min(1, heightPct)) * LIQUID_MAX_H;
+    liquidSvg.setAttribute('height', String(h));
+    liquidSvg.setAttribute('y', String(LIQUID_BOTTOM - h));
+    liquidSvg.setAttribute('fill', color || 'transparent');
+    liquidSvg.style.transition = 'y 0.5s ease, height 0.5s ease';
 }
 
 function updateFlaskUI() {
-    labelsEl.innerHTML = '';
-    bubblesEl.innerHTML = '';
+    if (labelsEl) labelsEl.innerHTML = '';
+    if (bubblesSvg) bubblesSvg.innerHTML = '';
+
+    if (labelsEl) {
+        flask.forEach(k => {
+            const d = database[k];
+            const chip = document.createElement('span');
+            chip.className = 'flask-chip';
+            chip.textContent = d ? d.sym : k;
+            chip.style.borderColor = d?.color || '#fff';
+            labelsEl.appendChild(chip);
+        });
+    }
 
     if (flask.length === 0) {
-        liquidEl.style.height = '0%';
-        liquidEl.style.setProperty('--liquid-color', 'transparent');
+        setLiquid(0, 'transparent');
         titleEl.textContent = 'Пустая колба';
         descEl.textContent = 'Добавьте два компонента для реакции.';
         return;
     }
 
-    // Подписи
-    flask.forEach(k => {
-        const d = database[k];
-        const chip = document.createElement('span');
-        chip.className = 'flask-chip';
-        chip.textContent = d ? d.sym : k;
-        chip.style.borderColor = d?.color || '#fff';
-        labelsEl.appendChild(chip);
-    });
-
     if (flask.length === 1) {
         const d = database[flask[0]];
-        liquidEl.style.height = '28%';
-        liquidEl.style.setProperty('--liquid-color', d?.color || '#3498db');
+        setLiquid(0.28, d?.color || '#3498db');
         titleEl.textContent = d ? d.name : flask[0];
         descEl.textContent = 'Добавьте второй компонент.';
         return;
     }
 
-    // Два реагента — ищем реакцию
+    // Два реагента
     const k = reactionKey(flask[0], flask[1]);
     const rx = reactionsMap[k];
     const c1 = database[flask[0]]?.color;
     const c2 = database[flask[1]]?.color;
+    const color = rx?.color || c1 || c2 || '#2ecc71';
 
-    liquidEl.style.height = '55%';
-    liquidEl.style.setProperty('--liquid-color', rx?.color || c1 || c2 || '#2ecc71');
+    setLiquid(0.55, color);
 
     if (rx) {
         titleEl.textContent = `${rx.emoji || '⚗️'} ${rx.title}`;
@@ -318,17 +350,21 @@ function updateFlaskUI() {
 }
 
 function spawnBubbles() {
-    bubblesEl.innerHTML = '';
+    if (!bubblesSvg) return;
+    bubblesSvg.innerHTML = '';
+    // Пузырьки внутри области тела (примерно x=50..150, y=120..240)
     for (let i = 0; i < 10; i++) {
-        const b = document.createElement('div');
-        b.className = 'bubble';
-        const size = 4 + Math.random() * 8;
-        b.style.width = size + 'px';
-        b.style.height = size + 'px';
-        b.style.left = (15 + Math.random() * 70) + '%';
-        b.style.animationDelay = (Math.random() * 1.2) + 's';
-        b.style.animationDuration = (1.0 + Math.random() * 1.0) + 's';
-        bubblesEl.appendChild(b);
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        const r = 2 + Math.random() * 3.5;
+        const cx = 55 + Math.random() * 90;
+        const cy = 200 + Math.random() * 35;
+        c.setAttribute('cx', cx);
+        c.setAttribute('cy', cy);
+        c.setAttribute('r', r);
+        c.setAttribute('fill', 'rgba(255,255,255,0.55)');
+        c.style.animation = `svgRise ${1.2 + Math.random()}s ease-in infinite`;
+        c.style.animationDelay = (Math.random() * 1.1) + 's';
+        bubblesSvg.appendChild(c);
     }
 }
 

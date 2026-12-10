@@ -33,30 +33,49 @@
         <main id="view-lab" class="view active-view">
             <div class="flask-area">
                 <div class="flask">
-                    <!-- Контур настоящей колбы Эрленмейера -->
-                    <svg class="flask-svg" viewBox="0 0 170 250" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Обод горлышка -->
-                        <rect x="68" y="8" width="34" height="10" rx="3" class="glass-stroke" style="fill:rgba(200,230,255,0.12)"/>
+                    <svg class="flask-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="rgba(255,255,255,0.06)"/>
+                                <stop offset="45%" stop-color="rgba(255,255,255,0.14)"/>
+                                <stop offset="100%" stop-color="rgba(255,255,255,0.04)"/>
+                            </linearGradient>
+                            <!-- Точный клип тела колбы для жидкости -->
+                            <clipPath id="bodyClip">
+                                <path d="M88 95 L48 205 Q38 230 58 248 L142 248 Q162 230 152 205 L112 95 Z"/>
+                            </clipPath>
+                        </defs>
+
+                        <!-- Жидкость + пузырьки СТРОГО внутри тела -->
+                        <g clip-path="url(#bodyClip)">
+                            <rect id="liquid-svg" x="30" y="248" width="140" height="0"
+                                  fill="#e74c3c" opacity="0.92"/>
+                            <g id="bubbles-svg"></g>
+                        </g>
+
+                        <!-- Обод -->
+                        <rect x="82" y="12" width="36" height="12" rx="4"
+                              fill="rgba(180,210,240,0.12)"
+                              stroke="rgba(200,230,255,0.7)" stroke-width="2.2"/>
+
                         <!-- Горлышко -->
-                        <path d="M74 18 L74 70 L96 70 L96 18" class="glass-fill glass-stroke"/>
-                        <!-- Коническое тело + скруглённое дно -->
-                        <path d="
-                            M74 70
-                            L40 200
-                            Q36 220 50 232
-                            L120 232
-                            Q134 220 130 200
-                            L96 70
-                            Z
-                        " class="glass-fill glass-stroke"/>
-                        <!-- Блик на стекле -->
-                        <path d="M82 90 Q78 140 84 190" class="highlight" style="stroke:none; fill:none; stroke:rgba(255,255,255,0.25); stroke-width:6; stroke-linecap:round"/>
+                        <path d="M88 24 L88 95 L112 95 L112 24"
+                              fill="url(#glassGrad)"
+                              stroke="rgba(200,230,255,0.65)" stroke-width="2.2"
+                              stroke-linejoin="round"/>
+
+                        <!-- Контур тела поверх жидкости (заливка почти прозрачная) -->
+                        <path d="M88 95 L48 205 Q38 230 58 248 L142 248 Q162 230 152 205 L112 95 Z"
+                              fill="rgba(180,210,240,0.06)"
+                              stroke="rgba(200,230,255,0.75)" stroke-width="2.5"
+                              stroke-linejoin="round"/>
+
+                        <!-- Блик -->
+                        <path d="M96 110 Q92 160 100 210"
+                              fill="none" stroke="rgba(255,255,255,0.22)"
+                              stroke-width="6" stroke-linecap="round"/>
                     </svg>
 
-                    <div class="flask-liquid-wrap">
-                        <div id="liquid" class="liquid"></div>
-                        <div id="bubbles" class="bubbles"></div>
-                    </div>
                     <div class="flask-labels" id="flask-labels"></div>
                 </div>
             </div>
@@ -78,24 +97,39 @@
             </div>
         </main>
 
-        <!-- ИНФО -->
+        <!-- ИНФО — книжка -->
         <main id="view-info" class="view">
             <button class="back-btn" onclick="switchView('elements')">← Назад к реагентам</button>
-            
-            <div id="info-card" class="info-card">
-                <div class="info-header">
-                    <div id="info-symbol" class="info-symbol">H</div>
-                    <div>
-                        <h2 id="info-name">Водород</h2>
-                        <p id="info-type">Неметалл</p>
+
+            <div class="book">
+                <div class="book-spine"></div>
+                <div class="book-page">
+                    <div class="book-header">
+                        <div id="info-symbol" class="info-symbol">H</div>
+                        <div class="book-title-block">
+                            <div class="book-label">Энциклопедия веществ</div>
+                            <h2 id="info-name">Водород</h2>
+                            <p id="info-type">Неметалл</p>
+                        </div>
                     </div>
+
+                    <div class="book-divider"></div>
+
+                    <div class="book-section">
+                        <h4>📖 Описание</h4>
+                        <p id="info-desc">Описание…</p>
+                    </div>
+
+                    <div class="book-section">
+                        <h4>⚗️ Взаимодействует с</h4>
+                        <div id="info-reacts" class="tags-container"></div>
+                        <p id="info-reacts-empty" class="muted" style="display:none">
+                            В базе пока нет известных реакций для этого вещества.
+                        </p>
+                    </div>
+
+                    <button id="add-to-flask-btn" class="action-btn add">➕ В колбу</button>
                 </div>
-                <div class="info-body">
-                    <p id="info-desc">Описание…</p>
-                    <h4 style="margin-top: 15px; margin-bottom: 5px;">Взаимодействует с:</h4>
-                    <div id="info-reacts" class="tags-container"></div>
-                </div>
-                <button id="add-to-flask-btn" class="action-btn add">➕ В колбу</button>
             </div>
         </main>
 
