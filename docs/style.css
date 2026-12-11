@@ -286,77 +286,6 @@ body {
 .quiz-feedback.ok { color: #2ecc71; }
 .quiz-feedback.bad { color: #e74c3c; }
 
-/* --- Спиртовка --- */
-.burner-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    padding-bottom: 20px;
-    min-width: 90px;
-}
-.burner-btn {
-    background: transparent;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-}
-.burner-btn:active { transform: scale(0.96); }
-.burner-svg {
-    width: 88px;
-    height: 130px;
-    overflow: visible;
-}
-.flame-off { opacity: 0; transition: opacity 0.25s; }
-.flame-on { opacity: 1; transition: opacity 0.25s; }
-.burner-label {
-    font-size: 11px;
-    color: var(--hint);
-    font-weight: 600;
-}
-.burner-btn.lit .burner-label { color: #ff9800; }
-.heat-hint {
-    font-size: 10px;
-    color: var(--hint);
-    text-align: center;
-    margin-top: 4px;
-    max-width: 90px;
-    line-height: 1.2;
-}
-.burner-btn.lit + .heat-hint,
-.burner-wrap:has(.burner-btn.lit) .heat-hint {
-    color: #ffb74d;
-}
-
-/* Пар при нагреве */
-.steam {
-    position: absolute;
-    bottom: 55%;
-    left: 50%;
-    width: 8px;
-    height: 8px;
-    margin-left: -4px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.35);
-    animation: steamUp 1.4s ease-out infinite;
-    pointer-events: none;
-    z-index: 4;
-}
-@keyframes steamUp {
-    0% { transform: translateY(0) scale(1); opacity: 0.5; }
-    100% { transform: translateY(-70px) scale(2.2); opacity: 0; }
-}
-
-/* Колба чуть «теплеет» при нагреве */
-.flask.heating .flask-svg {
-    filter: drop-shadow(0 0 10px rgba(255, 152, 0, 0.35));
-}
-
-
 /* --- Спиртовка (новая) --- */
 .spirit-bar {
     margin: 8px 0 4px;
@@ -493,4 +422,103 @@ body {
 }
 .flask.heating .flask-svg {
     filter: drop-shadow(0 0 10px rgba(255, 152, 0, 0.35));
+}
+
+/* --- Урок --- */
+.lesson-intro {
+    font-size: 13px;
+    color: var(--hint);
+    margin: 0 0 10px;
+    line-height: 1.4;
+}
+.lesson-progress {
+    font-size: 13px;
+    color: var(--text);
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background: rgba(52,152,219,0.12);
+    border-radius: 10px;
+}
+.lesson-progress b { color: var(--accent); }
+.lesson-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 16px;
+}
+.lesson-card {
+    background: var(--btn-bg);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 12px 14px;
+    border-left: 4px solid var(--accent);
+}
+.lesson-card.done {
+    border-left-color: #2ecc71;
+    opacity: 0.92;
+}
+.lesson-card h4 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    color: var(--text);
+}
+.lesson-meta {
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 6px;
+}
+.lesson-card p {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--hint);
+    line-height: 1.4;
+}
+.lesson-eq {
+    font-size: 13px;
+    color: #f1c40f;
+    font-weight: 600;
+    margin-bottom: 10px;
+    word-break: break-word;
+}
+.lesson-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.lesson-actions button {
+    flex: 1;
+    min-width: 120px;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.lesson-run {
+    background: var(--accent);
+    color: #fff;
+}
+.lesson-theory-btn {
+    background: rgba(255,255,255,0.08);
+    color: var(--text);
+}
+.lesson-theory {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 13px;
+    color: #c8d0d8;
+    line-height: 1.45;
+}
+.lesson-theory.open { display: block; }
+.lesson-badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: rgba(46,204,113,0.2);
+    color: #2ecc71;
+    margin-left: 6px;
 }

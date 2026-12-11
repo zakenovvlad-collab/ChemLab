@@ -438,9 +438,7 @@ const FACTS = [
     'Гелий был сначала открыт на Солнце по спектру, а не на Земле.',
     'Озон (O₃) в стратосфере защищает нас от ультрафиолета.',
     'Медь придаёт зелёный цвет патине на старых крышах и статуях.',
-    'Самое распространённое вещество на Земле по массе — оксид кремния SiO₂.',
     'Перекись водорода H₂O₂ разлагается на воду и кислород — отсюда пузырьки.',
-    'Инертные газы почти не вступают в реакции при обычных условиях.',
 ];
 
 const foundKey = 'chemlab_found_reactions';
@@ -459,18 +457,16 @@ function markFound(a, b) {
 }
 function updateStats() {
     const found = getFound();
-    const total = Object.keys(reactionsMap).length;
     const elF = document.getElementById('stat-found');
     const elT = document.getElementById('stat-total');
     if (elF) elF.textContent = String(found.size);
-    if (elT) elT.textContent = String(total);
+    if (elT) elT.textContent = String(Object.keys(reactionsMap).length);
 }
 function showRandomFact() {
     const el = document.getElementById('fact-line');
     if (!el) return;
     el.textContent = '💡 ' + FACTS[Math.floor(Math.random() * FACTS.length)];
 }
-
 function flashFlask() {
     const area = document.querySelector('.flask-area');
     if (!area) return;
@@ -479,7 +475,6 @@ function flashFlask() {
     area.classList.add('flash');
 }
 
-// Случайная реакция из базы
 function randomReaction() {
     const keys = Object.keys(reactionsMap);
     if (!keys.length) return;
@@ -495,15 +490,11 @@ function randomReaction() {
     haptic('medium');
 }
 
-// Викторина: выбрать продукт / название реакции
 function startQuiz() {
     const entries = Object.entries(reactionsMap).filter(([, rx]) =>
         rx.reactants.every(r => database[r])
     );
-    if (entries.length < 4) {
-        alert('Недостаточно реакций для викторины');
-        return;
-    }
+    if (entries.length < 4) return;
     const [key, rx] = entries[Math.floor(Math.random() * entries.length)];
     const [a, b] = rx.reactants;
     flask = [a, b];
@@ -511,31 +502,26 @@ function startQuiz() {
     switchView('lab');
 
     const correct = rx.title || rx.equation || 'Реакция';
-    // wrong options from other reactions
-    const wrongs = entries
-        .map(([, r]) => r.title || r.equation)
-        .filter(t => t && t !== correct);
+    const wrongs = entries.map(([, r]) => r.title || r.equation).filter(t => t && t !== correct);
     const opts = [correct];
     while (opts.length < 4 && wrongs.length) {
         const i = Math.floor(Math.random() * wrongs.length);
         const t = wrongs.splice(i, 1)[0];
         if (!opts.includes(t)) opts.push(t);
     }
-    // shuffle
     for (let i = opts.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [opts[i], opts[j]] = [opts[j], opts[i]];
     }
 
     const overlay = document.getElementById('quiz-overlay');
-    const qEl = document.getElementById('quiz-question');
-    const eqEl = document.getElementById('quiz-equation');
-    const optEl = document.getElementById('quiz-options');
+    document.getElementById('quiz-question').textContent = 'Что это за реакция?';
+    document.getElementById('quiz-equation').textContent =
+        `${database[a].formula || a} + ${database[b].formula || b}`;
     const fb = document.getElementById('quiz-feedback');
-    qEl.textContent = 'Что это за реакция?';
-    eqEl.textContent = `${database[a].formula || a} + ${database[b].formula || b}`;
     fb.textContent = '';
     fb.className = 'quiz-feedback';
+    const optEl = document.getElementById('quiz-options');
     optEl.innerHTML = '';
     opts.forEach(text => {
         const btn = document.createElement('button');
@@ -552,71 +538,16 @@ function startQuiz() {
                 if (rx.bubbles) spawnBubbles();
             } else {
                 btn.classList.add('wrong');
-                fb.textContent = '❌ Неверно. Правильно: ' + correct + (rx.equation ? ` (${rx.equation})` : '');
+                fb.textContent = '❌ Неверно. Правильно: ' + correct;
                 fb.className = 'quiz-feedback bad';
             }
         };
         optEl.appendChild(btn);
     });
     overlay.classList.remove('hidden');
-    haptic('light');
 }
 
-// Hook: mark discovery when user finds a known reaction via normal mix
-const _origUpdate = updateFlaskUI;
-updateFlaskUI = function() {
-    _origUpdate();
-    if (flask.length === 2) {
-        const k = reactionKey(flask[0], flask[1]);
-        if (reactionsMap[k]) {
-            markFound(flask[0], flask[1]);
-            flashFlask();
-        }
-    }
-};
-
-document.getElementById('random-btn')?.addEventListener('click', randomReaction);
-document.getElementById('quiz-btn')?.addEventListener('click', startQuiz);
-document.getElementById('quiz-close')?.addEventListener('click', () => {
-    document.getElementById('quiz-overlay')?.classList.add('hidden');
-});
-
-// after data load refresh stats + fact
-const _origLoad = loadData;
-loadData = async function() {
-    await _origLoad();
-    updateStats();
-    showRandomFact();
-    setInterval(showRandomFact, 20000);
-};
-
-
-
-
-
-// ========== СПИРТОВКА ==========
-function setBurner(on) {
-    burnerOn = !!on;
-    const lamp = document.getElementById('spirit-lamp');
-    const state = document.getElementById('spirit-state');
-    const toggle = document.getElementById('spirit-toggle');
-    const flaskEl = document.querySelector('.flask');
-    if (lamp) lamp.classList.toggle('on', burnerOn);
-    if (state) state.textContent = burnerOn ? 'Горит — колба нагревается' : 'Потушена';
-    if (toggle) toggle.textContent = burnerOn ? 'Потушить' : 'Зажечь';
-    if (flaskEl) flaskEl.classList.toggle('heating', burnerOn);
-    updateSteam();
-    if (burnerOn && flask.length >= 1) spawnBubbles();
-    if (descEl && flask.length > 0) {
-        const base = descEl.dataset.base || descEl.textContent.replace(/\s*🔥.*$/, '');
-        descEl.dataset.base = base;
-        descEl.textContent = burnerOn ? (base + ' 🔥 Подогрев.') : base;
-    }
-    try { haptic(burnerOn ? 'medium' : 'light'); } catch (_) {}
-}
-
-function toggleBurner() { setBurner(!burnerOn); }
-
+// --- Спиртовка ---
 function updateSteam() {
     const flaskEl = document.querySelector('.flask');
     if (!flaskEl) return;
@@ -632,27 +563,223 @@ function updateSteam() {
     }
 }
 
-// делегирование клика — работает всегда
-document.addEventListener('click', (e) => {
-    const t = e.target.closest('#spirit-toggle, #spirit-lamp');
-    if (!t) return;
-    // клик по лампе или кнопке
-    if (e.target.closest('#spirit-toggle') || e.target.closest('.spirit-visual')) {
-        toggleBurner();
+function setBurner(on) {
+    burnerOn = !!on;
+    const lamp = document.getElementById('spirit-lamp');
+    const state = document.getElementById('spirit-state');
+    const toggle = document.getElementById('spirit-toggle');
+    const flaskEl = document.querySelector('.flask');
+    if (lamp) lamp.classList.toggle('on', burnerOn);
+    if (state) state.textContent = burnerOn ? 'Горит — колба нагревается' : 'Потушена';
+    if (toggle) toggle.textContent = burnerOn ? 'Потушить' : 'Зажечь';
+    if (flaskEl) flaskEl.classList.toggle('heating', burnerOn);
+    updateSteam();
+    if (burnerOn && flask.length >= 1) spawnBubbles();
+    if (descEl && flask.length > 0) {
+        const base = (descEl.dataset.base || descEl.textContent).replace(/\s*🔥.*$/, '');
+        descEl.dataset.base = base;
+        descEl.textContent = burnerOn ? base + ' 🔥 Подогрев.' : base;
     }
-});
+    haptic(burnerOn ? 'medium' : 'light');
+}
 
+function toggleBurner(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    setBurner(!burnerOn);
+}
 
-const __uf = updateFlaskUI;
-updateFlaskUI = function() {
-    __uf();
-    if (descEl) {
-        descEl.dataset.base = descEl.textContent.replace(/\s*🔥.*$/, '');
-        if (burnerOn && flask.length > 0) {
-            descEl.textContent = descEl.dataset.base + ' 🔥 Подогрев.';
-            updateSteam();
+// wrap updateFlaskUI once
+(function() {
+    const _uf = updateFlaskUI;
+    updateFlaskUI = function() {
+        _uf();
+        if (flask.length === 2) {
+            const k = reactionKey(flask[0], flask[1]);
+            if (reactionsMap[k]) {
+                markFound(flask[0], flask[1]);
+                flashFlask();
+            }
         }
+        if (descEl) {
+            descEl.dataset.base = descEl.textContent.replace(/\s*🔥.*$/, '');
+            if (burnerOn && flask.length > 0) {
+                descEl.textContent = descEl.dataset.base + ' 🔥 Подогрев.';
+                updateSteam();
+            }
+        }
+    };
+})();
+
+
+// ========== УРОК (школьная программа) ==========
+const LESSONS = [
+    {
+        id: 'neutral_naoh_hcl',
+        title: 'Нейтрализация щелочи кислотой',
+        topic: 'Кислоты и основания · 8–9 класс',
+        a: 'NaOH', b: 'HCl',
+        goal: 'Провести реакцию нейтрализации и получить соль и воду.',
+        equation: 'NaOH + HCl → NaCl + H₂O',
+        theory: 'Кислота и щёлочь обмениваются: образуется соль (NaCl) и вода. Это типичная реакция нейтрализации. Индикатор (если был) изменил бы окраску.',
+    },
+    {
+        id: 'zn_hcl',
+        title: 'Металл + кислота',
+        topic: 'Свойства металлов · 8–9 класс',
+        a: 'Zn', b: 'HCl',
+        goal: 'Получить водород действием кислоты на металл.',
+        equation: 'Zn + 2HCl → ZnCl₂ + H₂↑',
+        theory: 'Активные металлы вытесняют водород из разбавленных кислот. Наблюдается выделение газа H₂. Цинк стоит в ряду активности до водорода.',
+    },
+    {
+        id: 'na_water',
+        title: 'Щелочной металл и вода',
+        topic: 'Щелочные металлы · 9 класс',
+        a: 'Na', b: 'H2O',
+        goal: 'Показать бурную реакцию натрия с водой.',
+        equation: '2Na + 2H₂O → 2NaOH + H₂↑',
+        theory: 'Натрий энергично реагирует с водой: образуется щёлочь и водород. В реальной лаборатории опыт проводят с осторожностью, маленьким кусочком металла.',
+    },
+    {
+        id: 'precipitate',
+        title: 'Реакция обмена с осадком',
+        topic: 'Растворимость · 8–9 класс',
+        a: 'AgNO3', b: 'NaCl',
+        goal: 'Получить нерастворимый осадок хлорида серебра.',
+        equation: 'AgNO₃ + NaCl → AgCl↓ + NaNO₃',
+        theory: 'По таблице растворимости AgCl — нерастворим (Н). Реакции ионного обмена идут до конца, если выпадает осадок, газ или вода.',
+    },
+    {
+        id: 'baso4',
+        title: 'Качественная реакция на сульфат',
+        topic: 'Аналитика · 9 класс',
+        a: 'Na2SO4', b: 'BaCl2',
+        goal: 'Обнаружить сульфат-ион по осадку BaSO₄.',
+        equation: 'Na₂SO₄ + BaCl₂ → BaSO₄↓ + 2NaCl',
+        theory: 'Белый осадок сульфата бария нерастворим в кислотах. Это характерная реакция на SO₄²⁻.',
+    },
+    {
+        id: 'cu_hno3',
+        title: 'Медь и азотная кислота',
+        topic: 'Особенности HNO₃ · 9 класс',
+        a: 'Cu', b: 'HNO3',
+        goal: 'Показать, что медь растворяется в азотной кислоте.',
+        equation: 'Cu + 4HNO₃ → Cu(NO₃)₂ + 2NO₂↑ + 2H₂O',
+        theory: 'Медь не вытесняет водород из HCl, но растворяется в HNO₃ из-за окислительных свойств азотной кислоты. Выделяется бурый газ NO₂.',
+    },
+    {
+        id: 'limewater',
+        title: 'Известковая вода и CO₂',
+        topic: 'Оксиды · 8–9 класс',
+        a: 'CO2', b: 'Ca(OH)2',
+        goal: 'Обнаружить углекислый газ по помутнению.',
+        equation: 'CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O',
+        theory: 'Классический способ обнаружения CO₂: известковая вода мутнеет из-за осадка карбоната кальция.',
+    },
+    {
+        id: 'combustion_c',
+        title: 'Горение углерода',
+        topic: 'Окисление · 8 класс',
+        a: 'C', b: 'O2',
+        goal: 'Записать реакцию горения угля.',
+        equation: 'C + O₂ → CO₂',
+        theory: 'Горение — реакция с кислородом, выделяется тепло и свет. Продукт полного сгорания углерода — CO₂.',
+    },
+];
+
+const lessonDoneKey = 'chemlab_lesson_done';
+function getLessonDone() {
+    try { return new Set(JSON.parse(localStorage.getItem(lessonDoneKey) || '[]')); }
+    catch { return new Set(); }
+}
+function saveLessonDone(set) {
+    localStorage.setItem(lessonDoneKey, JSON.stringify([...set]));
+}
+
+function renderLessons() {
+    const list = document.getElementById('lesson-list');
+    const doneEl = document.getElementById('lesson-done');
+    const totalEl = document.getElementById('lesson-total');
+    if (!list) return;
+    const done = getLessonDone();
+    if (totalEl) totalEl.textContent = String(LESSONS.length);
+    if (doneEl) doneEl.textContent = String([...done].filter(id => LESSONS.some(l => l.id === id)).length);
+
+    list.innerHTML = '';
+    LESSONS.forEach(les => {
+        const ok = done.has(les.id) && database[les.a] && database[les.b];
+        // still show even if reagents missing
+        const card = document.createElement('div');
+        card.className = 'lesson-card' + (done.has(les.id) ? ' done' : '');
+        card.innerHTML = `
+            <h4>${les.title}${done.has(les.id) ? '<span class="lesson-badge">сделано</span>' : ''}</h4>
+            <div class="lesson-meta">${les.topic}</div>
+            <p>${les.goal}</p>
+            <div class="lesson-eq">${les.equation}</div>
+            <div class="lesson-actions">
+                <button type="button" class="lesson-run" data-id="${les.id}">В колбу</button>
+                <button type="button" class="lesson-theory-btn" data-theory="${les.id}">Теория</button>
+            </div>
+            <div class="lesson-theory" id="theory-${les.id}">${les.theory}</div>
+        `;
+        list.appendChild(card);
+    });
+
+    list.querySelectorAll('.lesson-run').forEach(btn => {
+        btn.addEventListener('click', () => runLesson(btn.dataset.id));
+    });
+    list.querySelectorAll('.lesson-theory-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const el = document.getElementById('theory-' + btn.dataset.theory);
+            if (el) el.classList.toggle('open');
+        });
+    });
+}
+
+function runLesson(id) {
+    const les = LESSONS.find(l => l.id === id);
+    if (!les) return;
+    if (!database[les.a] || !database[les.b]) {
+        alert('Реагенты для этого опыта не найдены в базе.');
+        return;
     }
+    flask = [les.a, les.b];
+    const done = getLessonDone();
+    done.add(id);
+    saveLessonDone(done);
+    updateFlaskUI();
+    flashFlask();
+    if (reactionsMap[reactionKey(les.a, les.b)]?.bubbles) spawnBubbles();
+    switchView('lab');
+    // показать цель в описании
+    if (titleEl) titleEl.textContent = 'Урок: ' + les.title;
+    if (descEl) {
+        descEl.dataset.base = les.equation + ' — ' + les.goal;
+        descEl.textContent = descEl.dataset.base + (burnerOn ? ' 🔥 Подогрев.' : '');
+    }
+    renderLessons();
+    haptic('medium');
+}
+
+
+function bindUI() {
+    document.getElementById('spirit-toggle')?.addEventListener('click', toggleBurner);
+    document.getElementById('random-btn')?.addEventListener('click', randomReaction);
+    document.getElementById('quiz-btn')?.addEventListener('click', startQuiz);
+    document.getElementById('quiz-close')?.addEventListener('click', () => {
+        document.getElementById('quiz-overlay')?.classList.add('hidden');
+    });
+}
+
+
+const _load = loadData;
+loadData = async function() {
+    await _load();
+    updateStats();
+    showRandomFact();
+    bindUI();
+    renderLessons();
+    setInterval(showRandomFact, 20000);
 };
 
 loadData();
