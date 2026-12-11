@@ -35,6 +35,36 @@
         <!-- КОЛБА -->
         <main id="view-lab" class="view active-view">
             <div class="flask-area">
+                <!-- Спиртовка -->
+                <div class="burner-wrap">
+                    <button type="button" id="burner-btn" class="burner-btn" title="Зажечь / потушить">
+                        <svg class="burner-svg" viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Пламя (скрыто, когда выкл) -->
+                            <g id="flame-group" class="flame-off">
+                                <ellipse cx="40" cy="22" rx="10" ry="16" fill="#ff9800" opacity="0.9">
+                                    <animate attributeName="ry" values="14;18;14" dur="0.4s" repeatCount="indefinite"/>
+                                    <animate attributeName="rx" values="9;11;9" dur="0.35s" repeatCount="indefinite"/>
+                                </ellipse>
+                                <ellipse cx="40" cy="18" rx="5" ry="10" fill="#ffe082">
+                                    <animate attributeName="ry" values="8;12;8" dur="0.3s" repeatCount="indefinite"/>
+                                </ellipse>
+                            </g>
+                            <!-- Фитиль -->
+                            <rect x="36" y="30" width="8" height="14" rx="2" fill="#5d4037"/>
+                            <!-- Крышка / горло -->
+                            <rect x="28" y="42" width="24" height="8" rx="2" fill="#78909c"/>
+                            <!-- Корпус спиртовки -->
+                            <path d="M22 50 L22 100 Q22 110 40 110 Q58 110 58 100 L58 50 Z"
+                                  fill="#90a4ae" stroke="#607d8b" stroke-width="1.5"/>
+                            <!-- Блик -->
+                            <path d="M28 55 L28 95" stroke="rgba(255,255,255,0.25)" stroke-width="4" stroke-linecap="round"/>
+                            <!-- Подпись -->
+                        </svg>
+                        <span id="burner-label" class="burner-label">Выкл</span>
+                    </button>
+                    <div class="heat-hint" id="heat-hint">Подогрев выключен</div>
+                </div>
+
                 <div class="flask">
                     <svg class="flask-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
                         <defs>

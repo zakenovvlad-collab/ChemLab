@@ -278,3 +278,77 @@ body {
 .quiz-feedback { min-height: 20px; font-size: 13px; margin: 12px 0 8px; }
 .quiz-feedback.ok { color: #2ecc71; }
 .quiz-feedback.bad { color: #e74c3c; }
+
+/* --- Спиртовка --- */
+.flask-area {
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.burner-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 20px;
+    min-width: 90px;
+}
+.burner-btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.burner-btn:active { transform: scale(0.96); }
+.burner-svg {
+    width: 72px;
+    height: 108px;
+    overflow: visible;
+}
+.flame-off { opacity: 0; transition: opacity 0.25s; }
+.flame-on { opacity: 1; transition: opacity 0.25s; }
+.burner-label {
+    font-size: 11px;
+    color: var(--hint);
+    font-weight: 600;
+}
+.burner-btn.lit .burner-label { color: #ff9800; }
+.heat-hint {
+    font-size: 10px;
+    color: var(--hint);
+    text-align: center;
+    margin-top: 4px;
+    max-width: 90px;
+    line-height: 1.2;
+}
+.burner-btn.lit + .heat-hint,
+.burner-wrap:has(.burner-btn.lit) .heat-hint {
+    color: #ffb74d;
+}
+
+/* Пар при нагреве */
+.steam {
+    position: absolute;
+    bottom: 55%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.35);
+    animation: steamUp 1.4s ease-out infinite;
+    pointer-events: none;
+    z-index: 4;
+}
+@keyframes steamUp {
+    0% { transform: translateY(0) scale(1); opacity: 0.5; }
+    100% { transform: translateY(-70px) scale(2.2); opacity: 0; }
+}
+
+/* Колба чуть «теплеет» при нагреве */
+.flask.heating .flask-svg {
+    filter: drop-shadow(0 0 10px rgba(255, 152, 0, 0.35));
+}

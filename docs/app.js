@@ -23,6 +23,7 @@ let elementsList = [];
 let moleculeKeys = [];
 let solubilityData = null;
 let flask = [];
+let burnerOn = false;
 let currentKey = null;
 let lastView = 'lab';
 let activeCategory = 'all';
@@ -588,5 +589,85 @@ loadData = async function() {
     showRandomFact();
     setInterval(showRandomFact, 20000);
 };
+
+
+
+// ========== СПИРТОВКА ==========
+function toggleBurner() {
+    burnerOn = !burnerOn;
+    const btn = document.getElementById('burner-btn');
+    const flame = document.getElementById('flame-group');
+    const label = document.getElementById('burner-label');
+    const hint = document.getElementById('heat-hint');
+    const flaskEl = document.querySelector('.flask');
+    if (!btn) return;
+    btn.classList.toggle('lit', burnerOn);
+    if (flame) {
+        flame.classList.toggle('flame-on', burnerOn);
+        flame.classList.toggle('flame-off', !burnerOn);
+    }
+    if (label) label.textContent = burnerOn ? 'Горит' : 'Выкл';
+    if (hint) hint.textContent = burnerOn ? 'Подогрев включён' : 'Подогрев выключен';
+    if (flaskEl) flaskEl.classList.toggle('heating', burnerOn);
+    updateSteam();
+    // при нагреве усиливаем пузырьки, если в колбе что-то есть
+    if (burnerOn && flask.length >= 1) {
+        spawnBubbles();
+        if (flask.length === 2 && reactionsMap[reactionKey(flask[0], flask[1])]?.bubbles) {
+            spawnBubbles();
+        }
+    }
+    haptic(burnerOn ? 'medium' : 'light');
+    // обновить текст статуса
+    refreshHeatNote();
+}
+
+function updateSteam() {
+    const flaskEl = document.querySelector('.flask');
+    if (!flaskEl) return;
+    flaskEl.querySelectorAll('.steam').forEach(n => n.remove());
+    if (!burnerOn || flask.length === 0) return;
+    for (let i = 0; i < 5; i++) {
+        const s = document.createElement('div');
+        s.className = 'steam';
+        s.style.left = (40 + Math.random() * 20) + '%';
+        s.style.animationDelay = (Math.random() * 1.2) + 's';
+        s.style.animationDuration = (1.2 + Math.random() * 0.8) + 's';
+        flaskEl.appendChild(s);
+    }
+}
+
+function refreshHeatNote() {
+    if (!descEl || flask.length === 0) return;
+    // не затираем описание реакции полностью — добавляем пометку
+    const base = descEl.dataset.base || descEl.textContent;
+    if (!descEl.dataset.base) descEl.dataset.base = base;
+    if (burnerOn) {
+        if (!descEl.textContent.includes('Подогрев')) {
+            descEl.textContent = base + ' 🔥 Подогрев на спиртовке.';
+        }
+    } else {
+        descEl.textContent = descEl.dataset.base || base;
+    }
+}
+
+// сохранить базовый текст при обновлении колбы
+const _updateFlaskUI_burner = updateFlaskUI;
+updateFlaskUI = function() {
+    _updateFlaskUI_burner();
+    if (descEl) {
+        descEl.dataset.base = descEl.textContent;
+        if (burnerOn && flask.length > 0) {
+            descEl.textContent = descEl.dataset.base + ' 🔥 Подогрев на спиртовке.';
+            updateSteam();
+            const flaskEl = document.querySelector('.flask');
+            if (flaskEl) flaskEl.classList.add('heating');
+        } else {
+            updateSteam();
+        }
+    }
+};
+
+document.getElementById('burner-btn')?.addEventListener('click', toggleBurner);
 
 loadData();
