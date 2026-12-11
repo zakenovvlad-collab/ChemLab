@@ -37,10 +37,8 @@
         </nav>
 
         <!-- КОЛБА -->
-        <main id="view-lab" class="view active-view">
+                <main id="view-lab" class="view active-view">
             <div class="flask-area">
-                </div>
-
                 <div class="flask">
                     <svg class="flask-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
                         <defs>
@@ -71,7 +69,6 @@
                 </div>
             </div>
 
-            
             <div class="spirit-bar">
                 <div class="spirit-lamp" id="spirit-lamp">
                     <div class="spirit-visual" aria-hidden="true">
@@ -91,19 +88,20 @@
 
             <div class="status-panel">
                 <div class="stats-bar">
-                    <span>🔬 Открыто: <b id="stat-found">0</b></span>
-                    <span>📚 Всего реакций: <b id="stat-total">0</b></span>
+                    <span>Открыто: <b id="stat-found">0</b></span>
+                    <span>Всего реакций: <b id="stat-total">0</b></span>
                 </div>
                 <h3 id="reaction-title">Пустая колба</h3>
                 <p id="reaction-desc">Добавьте два компонента для реакции.</p>
                 <div class="lab-actions">
-                    <button id="random-btn" class="action-btn secondary">🎲 Случайная реакция</button>
-                    <button id="quiz-btn" class="action-btn secondary">❓ Викторина</button>
-                    <button id="reset-btn" class="action-btn clear">Очистить 🗑️</button>
+                    <button type="button" id="random-btn" class="action-btn secondary">Случайная реакция</button>
+                    <button type="button" id="quiz-btn" class="action-btn secondary">Викторина</button>
+                    <button type="button" id="reset-btn" class="action-btn clear">Очистить</button>
                 </div>
-                <p class="fact-line" id="fact-line">💡 Загрузка факта…</p>
+                <p class="fact-line" id="fact-line">Загрузка факта…</p>
             </div>
         </main>
+
 
         <!-- Викторина -->
         <div id="quiz-overlay" class="quiz-overlay hidden">
