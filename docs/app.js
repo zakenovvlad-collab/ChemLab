@@ -1,101 +1,69 @@
 const tg = window.Telegram?.WebApp;
-if (tg) {
-    tg.ready();
-    tg.expand();
-}
+if (tg) { tg.ready(); tg.expand(); }
 
-// --- Цвета по категориям ---
 const CATEGORY_COLORS = {
-    alkali: '#f1c40f',
-    alkaline: '#e67e22',
-    transition: '#95a5a6',
-    'post-transition': '#bdc3c7',
-    metalloid: '#1abc9c',
-    nonmetal: '#3498db',
-    halogen: '#9b59b6',
-    noble: '#8e44ad',
-    acid: '#e74c3c',
-    base: '#9b59b6',
-    oxide: '#e67e22',
-    gas: '#5dade2',
-    salt: '#aab7b8',
-    organic: '#27ae60',
-    water: '#2980b9',
-    other: '#7f8c8d',
+    alkali: '#f1c40f', alkaline: '#e67e22', transition: '#95a5a6',
+    'post-transition': '#bdc3c7', metalloid: '#1abc9c', nonmetal: '#3498db',
+    halogen: '#9b59b6', noble: '#8e44ad', acid: '#e74c3c', base: '#9b59b6',
+    oxide: '#e67e22', gas: '#5dade2', salt: '#aab7b8', organic: '#27ae60',
+    water: '#2980b9', other: '#7f8c8d',
 };
-
 const CATEGORY_RU = {
-    alkali: 'Щелочной металл',
-    alkaline: 'Щёлочноземельный',
-    transition: 'Переходный металл',
-    'post-transition': 'Постпереходный',
-    metalloid: 'Металлоид',
-    nonmetal: 'Неметалл',
-    halogen: 'Галоген',
-    noble: 'Инертный газ',
-    acid: 'Кислота',
-    base: 'Основание',
-    oxide: 'Оксид',
-    gas: 'Газ',
-    salt: 'Соль',
-    organic: 'Органика',
-    water: 'Вода / растворитель',
-    other: 'Вещество',
+    alkali: 'Щелочной металл', alkaline: 'Щёлочноземельный',
+    transition: 'Переходный металл', 'post-transition': 'Постпереходный',
+    metalloid: 'Металлоид', nonmetal: 'Неметалл', halogen: 'Галоген',
+    noble: 'Инертный газ', acid: 'Кислота', base: 'Основание',
+    oxide: 'Оксид', gas: 'Газ', salt: 'Соль', organic: 'Органика',
+    water: 'Вода / растворитель', other: 'Вещество',
 };
 
-// --- Состояние ---
-let database = {};      // key -> { sym, name, color, type, desc, reacts[] }
-let reactionsMap = {};  // "A+B" (sorted) -> reaction object
-let flask = [];         // keys of up to 2 reagents
+let database = {};
+let reactionsMap = {};
+let elementsList = [];
+let moleculeKeys = [];
+let solubilityData = null;
+let flask = [];
 let currentKey = null;
-let allKeys = [];
+let lastView = 'lab';
+let activeCategory = 'all';
 
-// --- DOM ---
 const liquidSvg = document.getElementById('liquid-svg');
 const bubblesSvg = document.getElementById('bubbles-svg');
 const titleEl = document.getElementById('reaction-title');
 const descEl = document.getElementById('reaction-desc');
-const gridEl = document.getElementById('elements-grid');
 const labelsEl = document.getElementById('flask-labels');
-const searchInput = document.getElementById('search-input');
-
-// Геометрия SVG: дно тела y=248, верх тела ~y=95, высота тела ~153
 const LIQUID_BOTTOM = 248;
-const LIQUID_MAX_H = 140; // сколько px вверх от дна при полной заливке
+const LIQUID_MAX_H = 140;
 
-// --- Утилиты ---
 function haptic(type = 'light') {
     try { tg?.HapticFeedback?.impactOccurred(type); } catch (_) {}
 }
-
 function reactionKey(a, b) {
     return [a, b].sort().join('+');
 }
-
 function prettySym(s) {
     if (!s) return s;
-    // H2O -> H₂O, CO2 -> CO₂, etc.
-    return String(s)
-        .replace(/(\d+)/g, (_, n) =>
-            n.split('').map(d => '₀₁₂₃₄₅₆₇₈₉'[+d]).join('')
-        );
+    return String(s).replace(/(\d+)/g, (_, n) =>
+        n.split('').map(d => '₀₁₂₃₄₅₆₇₈₉'[+d]).join('')
+    );
 }
 
-// --- Загрузка данных ---
 async function loadData() {
     try {
-        const [els, mols, reacts] = await Promise.all([
+        const [els, mols, reacts, sol] = await Promise.all([
             fetch('elements.json').then(r => r.json()),
             fetch('molecules.json').then(r => r.json()),
             fetch('reactions.json').then(r => r.json()),
+            fetch('solubility.json').then(r => r.json()).catch(() => null),
         ]);
+        solubilityData = sol;
+        elementsList = els;
 
-        // Элементы
         for (const e of els) {
-            const key = e.symbol;
-            database[key] = {
-                key,
+            database[e.symbol] = {
+                key: e.symbol,
                 sym: prettySym(e.symbol),
+                formula: prettySym(e.symbol),
                 name: e.name,
                 color: CATEGORY_COLORS[e.category] || CATEGORY_COLORS.other,
                 type: CATEGORY_RU[e.category] || e.category,
@@ -103,33 +71,38 @@ async function loadData() {
                 desc: e.desc || `${e.name} — химический элемент.`,
                 reacts: [],
                 source: 'element',
+                number: e.number,
+                mass: e.mass,
+                xpos: e.xpos, ypos: e.ypos,
+                group: e.group, period: e.period,
+                config: e.config,
             };
         }
 
-        // Молекулы / соединения
         for (const m of mols) {
             const key = m.symbol;
-            if (database[key]) continue; // элемент приоритетнее
+            if (database[key] && database[key].source === 'element') continue;
+            const formula = m.formula || prettySym(m.symbol);
             database[key] = {
                 key,
-                sym: m.formula || prettySym(m.symbol),
+                sym: formula,
+                formula,
                 name: m.name,
                 color: CATEGORY_COLORS[m.category] || CATEGORY_COLORS.other,
                 type: CATEGORY_RU[m.category] || m.category || 'Вещество',
                 category: m.category || 'other',
-                desc: m.desc || `${m.name} (${m.formula || m.symbol}).`,
+                desc: m.desc || `${m.name}. Формула: ${formula}.`,
                 reacts: [],
                 source: 'molecule',
                 emoji: m.emoji || '',
             };
+            moleculeKeys.push(key);
         }
 
-        // Реакции
         for (const r of reacts) {
             if (!r.reactants || r.reactants.length !== 2) continue;
             const [a, b] = r.reactants;
             const k = reactionKey(a, b);
-            // если уже есть — оставляем первую
             if (!reactionsMap[k]) {
                 reactionsMap[k] = {
                     title: r.name || 'Реакция',
@@ -144,56 +117,128 @@ async function loadData() {
                     reactants: [a, b],
                 };
             }
-            // связи «с чем реагирует»
             if (database[a] && !database[a].reacts.includes(b)) database[a].reacts.push(b);
             if (database[b] && !database[b].reacts.includes(a)) database[b].reacts.push(a);
         }
 
-        // Все элементы и все молекулы из JSON
-        allKeys = Object.keys(database)
-            .sort((a, b) => {
-                const da = database[a], db = database[b];
-                if (da.source !== db.source) return da.source === 'element' ? -1 : 1;
-                return da.name.localeCompare(db.name, 'ru');
-            });
-
-        renderGrid(allKeys);
-        console.log(`Загружено: ${Object.keys(database).length} веществ, ${Object.keys(reactionsMap).length} реакций, в сетке ${allKeys.length}`);
+        renderPeriodic(elementsList);
+        renderSolubility();
+        renderCategoryFilters();
+        renderSubstances(moleculeKeys);
+        document.getElementById('substances-count').textContent = String(moleculeKeys.length);
+        console.log(`Загружено: ${Object.keys(database).length} веществ, ${Object.keys(reactionsMap).length} реакций`);
     } catch (err) {
         console.error(err);
         const tip = location.protocol === 'file:'
-            ? 'Не открывай index.html двойным кликом.<br>Запусти: <b>python serve.py</b><br>и зайди на http://localhost:8000'
-            : err.message;
-        if (gridEl) gridEl.innerHTML = `<div class="loading">Не удалось загрузить данные.<br>${tip}</div>`;
-        if (titleEl) titleEl.textContent = 'Ошибка загрузки';
-        if (descEl) descEl.textContent = location.protocol === 'file:'
-            ? 'Нужен локальный сервер (python serve.py)'
+            ? 'Запусти: python serve.py → http://localhost:8000'
             : String(err.message || err);
+        titleEl.textContent = 'Ошибка загрузки';
+        descEl.textContent = tip;
     }
 }
 
 function pickReactionColor(a, b) {
-    const ca = database[a]?.color;
-    const cb = database[b]?.color;
-    return ca || cb || '#2ecc71';
+    return database[a]?.color || database[b]?.color || '#2ecc71';
 }
 
-// --- Навигация ---
 function switchView(viewId) {
     haptic('light');
+    if (viewId !== 'info') lastView = viewId;
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active-view'));
     document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-
-    document.getElementById(`view-${viewId}`).classList.add('active-view');
-    const navId = viewId === 'info' ? 'elements' : viewId;
-    document.getElementById(`nav-${navId}`)?.classList.add('active');
+    document.getElementById(`view-${viewId}`)?.classList.add('active-view');
+    if (viewId !== 'info') {
+        document.getElementById(`nav-${viewId}`)?.classList.add('active');
+    }
 }
 
-// --- Сетка ---
-function renderGrid(keys) {
-    gridEl.innerHTML = '';
+// --- Периодическая таблица ---
+function renderPeriodic(list) {
+    const grid = document.getElementById('periodic-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    // 7 periods x 18 groups
+    for (const e of list) {
+        const cell = document.createElement('button');
+        cell.className = 'pt-cell';
+        cell.style.gridColumn = e.xpos;
+        cell.style.gridRow = e.ypos;
+        cell.style.setProperty('--c', CATEGORY_COLORS[e.category] || '#7f8c8d');
+        cell.innerHTML = `<span class="pt-num">${e.number}</span><span class="pt-sym">${e.symbol}</span><span class="pt-name">${e.name}</span>`;
+        cell.title = `${e.name} (${e.symbol})`;
+        cell.onclick = () => openInfo(e.symbol);
+        grid.appendChild(cell);
+    }
+}
+
+// --- Растворимость ---
+function renderSolubility() {
+    const table = document.getElementById('sol-table');
+    const legendEl = document.getElementById('solubility-legend');
+    if (!table || !solubilityData) {
+        if (table) table.innerHTML = '<tr><td>Нет данных растворимости</td></tr>';
+        return;
+    }
+    const { anions, cations, legend } = solubilityData;
+    if (legendEl) {
+        legendEl.innerHTML = Object.entries(legend).map(([k, v]) =>
+            `<span class="leg-item"><b class="sol-${k === '—' ? 'none' : k}">${k}</b> ${v}</span>`
+        ).join('');
+    }
+    let html = '<thead><tr><th></th>';
+    for (const a of anions) html += `<th>${a.label}</th>`;
+    html += '</tr></thead><tbody>';
+    for (const [cid, row] of Object.entries(cations)) {
+        html += `<tr><th>${row.label}</th>`;
+        for (const a of anions) {
+            const val = row[a.id] || '—';
+            const cls = val === '—' ? 'none' : val;
+            html += `<td class="sol-${cls}">${val}</td>`;
+        }
+        html += '</tr>';
+    }
+    html += '</tbody>';
+    table.innerHTML = html;
+}
+
+// --- Вещества ---
+function renderCategoryFilters() {
+    const wrap = document.getElementById('category-filters');
+    if (!wrap) return;
+    const cats = ['all', ...new Set(moleculeKeys.map(k => database[k]?.category).filter(Boolean))];
+    wrap.innerHTML = '';
+    cats.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn' + (c === activeCategory ? ' active' : '');
+        btn.textContent = c === 'all' ? 'Все' : (CATEGORY_RU[c] || c);
+        btn.onclick = () => {
+            activeCategory = c;
+            renderCategoryFilters();
+            filterSubstances();
+        };
+        wrap.appendChild(btn);
+    });
+}
+
+function filterSubstances() {
+    const q = (document.getElementById('search-substances')?.value || '').trim().toLowerCase();
+    let keys = moleculeKeys.filter(k => {
+        const d = database[k];
+        if (!d) return false;
+        if (activeCategory !== 'all' && d.category !== activeCategory) return false;
+        if (!q) return true;
+        return k.toLowerCase().includes(q) || d.name.toLowerCase().includes(q) ||
+            (d.formula || '').toLowerCase().includes(q) || (d.sym || '').toLowerCase().includes(q);
+    });
+    renderSubstances(keys);
+}
+
+function renderSubstances(keys) {
+    const grid = document.getElementById('substances-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
     if (!keys.length) {
-        gridEl.innerHTML = '<div class="loading">Ничего не найдено</div>';
+        grid.innerHTML = '<div class="loading">Ничего не найдено</div>';
         return;
     }
     for (const key of keys) {
@@ -203,47 +248,60 @@ function renderGrid(keys) {
         card.className = 'chem-card';
         card.style.setProperty('--color', data.color);
         card.innerHTML = `
-            <div class="sym">${data.sym}</div>
+            <div class="sym">${data.formula || data.sym}</div>
             <div class="name">${data.name}</div>
             <div class="cat">${data.type}</div>
         `;
-        card.onclick = () => {
-            haptic('light');
-            openInfo(key);
-        };
-        gridEl.appendChild(card);
+        card.onclick = () => { haptic('light'); openInfo(key); };
+        grid.appendChild(card);
     }
 }
 
-// --- Инфо ---
+// --- Инфо-книжка ---
 function openInfo(key) {
     currentKey = key;
     const data = database[key];
     if (!data) return;
 
     const symEl = document.getElementById('info-symbol');
-    symEl.textContent = data.sym;
+    const formula = data.formula || data.sym || key;
+    symEl.textContent = data.sym || formula;
     symEl.style.color = data.color;
     symEl.style.borderColor = data.color;
 
-    document.getElementById('info-name').textContent = data.name;
-    document.getElementById('info-type').textContent = data.type;
-    document.getElementById('info-desc').textContent = data.desc;
+    document.getElementById('info-name').textContent = data.name || key;
+    document.getElementById('info-type').textContent = data.type || '';
+    const formulaEl = document.getElementById('info-formula');
+    if (formulaEl) {
+        formulaEl.textContent = `Формула: ${formula}`;
+        formulaEl.style.display = 'block';
+    }
+
+    // Описание: если пустое — всё равно показываем формулу
+    let desc = data.desc;
+    if (!desc || desc.trim() === '') {
+        desc = `${data.name || key}. Формула: ${formula}.`;
+    } else if (!desc.includes(formula) && formula) {
+        desc = `${desc} Формула: ${formula}.`;
+    }
+    document.getElementById('info-desc').textContent = desc;
 
     const tags = document.getElementById('info-reacts');
     const empty = document.getElementById('info-reacts-empty');
     tags.innerHTML = '';
-
     const list = (data.reacts || []).filter(k => database[k]);
     if (!list.length) {
-        if (empty) empty.style.display = 'block';
+        if (empty) {
+            empty.style.display = 'block';
+            empty.textContent = `В базе пока нет известных реакций. Формула: ${formula}.`;
+        }
     } else {
         if (empty) empty.style.display = 'none';
         list.forEach(rk => {
             const d = database[rk];
             const tag = document.createElement('span');
             tag.className = 'tag';
-            tag.textContent = d.sym || rk;
+            tag.textContent = d.formula || d.sym || rk;
             tag.title = d.name;
             tag.onclick = () => openInfo(rk);
             tags.appendChild(tag);
@@ -252,28 +310,21 @@ function openInfo(key) {
 
     const btn = document.getElementById('add-to-flask-btn');
     if (btn) {
-        btn.onclick = () => {
-            addToFlask(key);
-            switchView('lab');
-        };
+        btn.onclick = () => { addToFlask(key); switchView('lab'); };
     }
-
     switchView('info');
 }
+
+document.getElementById('info-back-btn')?.addEventListener('click', () => {
+    switchView(lastView || 'lab');
+});
 
 // --- Колба ---
 function addToFlask(key) {
     if (!database[key]) return;
-    if (flask.includes(key)) {
-        haptic('medium');
-        return;
-    }
-    if (flask.length >= 2) {
-        // заменяем второй
-        flask[1] = key;
-    } else {
-        flask.push(key);
-    }
+    if (flask.includes(key)) { haptic('medium'); return; }
+    if (flask.length >= 2) flask[1] = key;
+    else flask.push(key);
     haptic('medium');
     updateFlaskUI();
     switchView('lab');
@@ -287,13 +338,11 @@ function resetFlask() {
 }
 
 function setLiquid(heightPct, color) {
-    // heightPct: 0..1 от дна
     if (!liquidSvg) return;
     const h = Math.max(0, Math.min(1, heightPct)) * LIQUID_MAX_H;
     liquidSvg.setAttribute('height', String(h));
     liquidSvg.setAttribute('y', String(LIQUID_BOTTOM - h));
     liquidSvg.setAttribute('fill', color || 'transparent');
-    liquidSvg.style.transition = 'y 0.5s ease, height 0.5s ease';
 }
 
 function updateFlaskUI() {
@@ -305,7 +354,7 @@ function updateFlaskUI() {
             const d = database[k];
             const chip = document.createElement('span');
             chip.className = 'flask-chip';
-            chip.textContent = d ? d.sym : k;
+            chip.textContent = d ? (d.formula || d.sym) : k;
             chip.style.borderColor = d?.color || '#fff';
             labelsEl.appendChild(chip);
         });
@@ -317,23 +366,19 @@ function updateFlaskUI() {
         descEl.textContent = 'Добавьте два компонента для реакции.';
         return;
     }
-
     if (flask.length === 1) {
         const d = database[flask[0]];
         setLiquid(0.28, d?.color || '#3498db');
         titleEl.textContent = d ? d.name : flask[0];
-        descEl.textContent = 'Добавьте второй компонент.';
+        descEl.textContent = `Формула: ${d?.formula || d?.sym || flask[0]}. Добавьте второй компонент.`;
         return;
     }
 
-    // Два реагента
     const k = reactionKey(flask[0], flask[1]);
     const rx = reactionsMap[k];
     const c1 = database[flask[0]]?.color;
     const c2 = database[flask[1]]?.color;
-    const color = rx?.color || c1 || c2 || '#2ecc71';
-
-    setLiquid(0.55, color);
+    setLiquid(0.55, rx?.color || c1 || c2 || '#2ecc71');
 
     if (rx) {
         titleEl.textContent = `${rx.emoji || '⚗️'} ${rx.title}`;
@@ -344,23 +389,23 @@ function updateFlaskUI() {
         descEl.textContent = parts.join(' — ') || 'Реакция прошла.';
         if (rx.bubbles) spawnBubbles();
     } else {
+        const a = database[flask[0]];
+        const b = database[flask[1]];
         titleEl.textContent = 'Смесь';
-        descEl.textContent = `${database[flask[0]]?.name || flask[0]} + ${database[flask[1]]?.name || flask[1]}. Известной реакции в базе нет.`;
+        descEl.textContent =
+            `${a?.name || flask[0]} (${a?.formula || flask[0]}) + ${b?.name || flask[1]} (${b?.formula || flask[1]}). ` +
+            'Известной реакции в базе нет.';
     }
 }
 
 function spawnBubbles() {
     if (!bubblesSvg) return;
     bubblesSvg.innerHTML = '';
-    // Пузырьки внутри области тела (примерно x=50..150, y=120..240)
     for (let i = 0; i < 10; i++) {
         const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        const r = 2 + Math.random() * 3.5;
-        const cx = 55 + Math.random() * 90;
-        const cy = 200 + Math.random() * 35;
-        c.setAttribute('cx', cx);
-        c.setAttribute('cy', cy);
-        c.setAttribute('r', r);
+        c.setAttribute('cx', 55 + Math.random() * 90);
+        c.setAttribute('cy', 200 + Math.random() * 35);
+        c.setAttribute('r', 2 + Math.random() * 3.5);
         c.setAttribute('fill', 'rgba(255,255,255,0.55)');
         c.style.animation = `svgRise ${1.2 + Math.random()}s ease-in infinite`;
         c.style.animationDelay = (Math.random() * 1.1) + 's';
@@ -368,26 +413,16 @@ function spawnBubbles() {
     }
 }
 
-// --- Поиск ---
-searchInput?.addEventListener('input', () => {
-    const q = searchInput.value.trim().toLowerCase();
-    if (!q) {
-        renderGrid(allKeys);
-        return;
-    }
-    const filtered = allKeys.filter(k => {
-        const d = database[k];
-        return (
-            k.toLowerCase().includes(q) ||
-            d.name.toLowerCase().includes(q) ||
-            d.sym.toLowerCase().includes(q) ||
-            (d.type && d.type.toLowerCase().includes(q))
-        );
-    });
-    renderGrid(filtered);
+// Поиск
+document.getElementById('search-periodic')?.addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) { renderPeriodic(elementsList); return; }
+    const filtered = elementsList.filter(el =>
+        el.symbol.toLowerCase().includes(q) || el.name.toLowerCase().includes(q)
+    );
+    renderPeriodic(filtered);
 });
-
+document.getElementById('search-substances')?.addEventListener('input', filterSubstances);
 document.getElementById('reset-btn')?.addEventListener('click', resetFlask);
 
-// Старт
 loadData();
