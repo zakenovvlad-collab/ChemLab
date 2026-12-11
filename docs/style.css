@@ -51,8 +51,15 @@ body {
 
 /* --- Колба --- */
 .flask-area {
-    flex: 1; display: flex; justify-content: center; align-items: center;
-    min-height: 260px; padding: 8px 0 4px;
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 16px;
+    min-height: 280px;
+    padding: 8px 8px 4px;
+    flex-wrap: wrap;
 }
 .flask { position: relative; width: 170px; height: 240px; }
 .flask-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
@@ -280,10 +287,6 @@ body {
 .quiz-feedback.bad { color: #e74c3c; }
 
 /* --- Спиртовка --- */
-.flask-area {
-    gap: 12px;
-    flex-wrap: wrap;
-}
 .burner-wrap {
     display: flex;
     flex-direction: column;
@@ -304,8 +307,8 @@ body {
 }
 .burner-btn:active { transform: scale(0.96); }
 .burner-svg {
-    width: 72px;
-    height: 108px;
+    width: 88px;
+    height: 130px;
     overflow: visible;
 }
 .flame-off { opacity: 0; transition: opacity 0.25s; }

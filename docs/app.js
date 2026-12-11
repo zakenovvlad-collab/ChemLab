@@ -608,6 +608,8 @@ function toggleBurner() {
     }
     if (label) label.textContent = burnerOn ? 'Горит' : 'Выкл';
     if (hint) hint.textContent = burnerOn ? 'Подогрев включён' : 'Подогрев выключен';
+    const panelBtn = document.getElementById('burner-panel-btn');
+    if (panelBtn) panelBtn.textContent = burnerOn ? '🔥 Спиртовка: горит' : '🔥 Спиртовка: выкл';
     if (flaskEl) flaskEl.classList.toggle('heating', burnerOn);
     updateSteam();
     // при нагреве усиливаем пузырьки, если в колбе что-то есть
@@ -669,5 +671,6 @@ updateFlaskUI = function() {
 };
 
 document.getElementById('burner-btn')?.addEventListener('click', toggleBurner);
+document.getElementById('burner-panel-btn')?.addEventListener('click', toggleBurner);
 
 loadData();
