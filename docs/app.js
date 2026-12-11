@@ -425,4 +425,168 @@ document.getElementById('search-periodic')?.addEventListener('input', (e) => {
 document.getElementById('search-substances')?.addEventListener('input', filterSubstances);
 document.getElementById('reset-btn')?.addEventListener('click', resetFlask);
 
+
+// ========== ИНТЕРЕСНЫЕ ФИШКИ ==========
+const FACTS = [
+    'Золото можно растянуть в нить длиной в несколько километров из 1 грамма.',
+    'Вода — одно из немногих веществ, которое расширяется при замерзании.',
+    'Азот составляет около 78% воздуха, которым мы дышим.',
+    'Реакция натрия с водой настолько бурная, что металл «бегает» по поверхности.',
+    'Алмаз и графит — оба из углерода, но с разной кристаллической решёткой.',
+    'Кислота в желудочном соке — соляная (HCl), она помогает переваривать пищу.',
+    'Гелий был сначала открыт на Солнце по спектру, а не на Земле.',
+    'Озон (O₃) в стратосфере защищает нас от ультрафиолета.',
+    'Медь придаёт зелёный цвет патине на старых крышах и статуях.',
+    'Самое распространённое вещество на Земле по массе — оксид кремния SiO₂.',
+    'Перекись водорода H₂O₂ разлагается на воду и кислород — отсюда пузырьки.',
+    'Инертные газы почти не вступают в реакции при обычных условиях.',
+];
+
+const foundKey = 'chemlab_found_reactions';
+function getFound() {
+    try { return new Set(JSON.parse(localStorage.getItem(foundKey) || '[]')); }
+    catch { return new Set(); }
+}
+function saveFound(set) {
+    localStorage.setItem(foundKey, JSON.stringify([...set]));
+}
+function markFound(a, b) {
+    const set = getFound();
+    set.add(reactionKey(a, b));
+    saveFound(set);
+    updateStats();
+}
+function updateStats() {
+    const found = getFound();
+    const total = Object.keys(reactionsMap).length;
+    const elF = document.getElementById('stat-found');
+    const elT = document.getElementById('stat-total');
+    if (elF) elF.textContent = String(found.size);
+    if (elT) elT.textContent = String(total);
+}
+function showRandomFact() {
+    const el = document.getElementById('fact-line');
+    if (!el) return;
+    el.textContent = '💡 ' + FACTS[Math.floor(Math.random() * FACTS.length)];
+}
+
+function flashFlask() {
+    const area = document.querySelector('.flask-area');
+    if (!area) return;
+    area.classList.remove('flash');
+    void area.offsetWidth;
+    area.classList.add('flash');
+}
+
+// Случайная реакция из базы
+function randomReaction() {
+    const keys = Object.keys(reactionsMap);
+    if (!keys.length) return;
+    const k = keys[Math.floor(Math.random() * keys.length)];
+    const rx = reactionsMap[k];
+    const [a, b] = rx.reactants;
+    if (!database[a] || !database[b]) return;
+    flask = [a, b];
+    markFound(a, b);
+    updateFlaskUI();
+    flashFlask();
+    switchView('lab');
+    haptic('medium');
+}
+
+// Викторина: выбрать продукт / название реакции
+function startQuiz() {
+    const entries = Object.entries(reactionsMap).filter(([, rx]) =>
+        rx.reactants.every(r => database[r])
+    );
+    if (entries.length < 4) {
+        alert('Недостаточно реакций для викторины');
+        return;
+    }
+    const [key, rx] = entries[Math.floor(Math.random() * entries.length)];
+    const [a, b] = rx.reactants;
+    flask = [a, b];
+    updateFlaskUI();
+    switchView('lab');
+
+    const correct = rx.title || rx.equation || 'Реакция';
+    // wrong options from other reactions
+    const wrongs = entries
+        .map(([, r]) => r.title || r.equation)
+        .filter(t => t && t !== correct);
+    const opts = [correct];
+    while (opts.length < 4 && wrongs.length) {
+        const i = Math.floor(Math.random() * wrongs.length);
+        const t = wrongs.splice(i, 1)[0];
+        if (!opts.includes(t)) opts.push(t);
+    }
+    // shuffle
+    for (let i = opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opts[i], opts[j]] = [opts[j], opts[i]];
+    }
+
+    const overlay = document.getElementById('quiz-overlay');
+    const qEl = document.getElementById('quiz-question');
+    const eqEl = document.getElementById('quiz-equation');
+    const optEl = document.getElementById('quiz-options');
+    const fb = document.getElementById('quiz-feedback');
+    qEl.textContent = 'Что это за реакция?';
+    eqEl.textContent = `${database[a].formula || a} + ${database[b].formula || b}`;
+    fb.textContent = '';
+    fb.className = 'quiz-feedback';
+    optEl.innerHTML = '';
+    opts.forEach(text => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt';
+        btn.textContent = text;
+        btn.onclick = () => {
+            [...optEl.querySelectorAll('button')].forEach(b => b.disabled = true);
+            if (text === correct) {
+                btn.classList.add('correct');
+                fb.textContent = '✅ Верно! ' + (rx.equation || '');
+                fb.className = 'quiz-feedback ok';
+                markFound(a, b);
+                flashFlask();
+                if (rx.bubbles) spawnBubbles();
+            } else {
+                btn.classList.add('wrong');
+                fb.textContent = '❌ Неверно. Правильно: ' + correct + (rx.equation ? ` (${rx.equation})` : '');
+                fb.className = 'quiz-feedback bad';
+            }
+        };
+        optEl.appendChild(btn);
+    });
+    overlay.classList.remove('hidden');
+    haptic('light');
+}
+
+// Hook: mark discovery when user finds a known reaction via normal mix
+const _origUpdate = updateFlaskUI;
+updateFlaskUI = function() {
+    _origUpdate();
+    if (flask.length === 2) {
+        const k = reactionKey(flask[0], flask[1]);
+        if (reactionsMap[k]) {
+            markFound(flask[0], flask[1]);
+            flashFlask();
+        }
+    }
+};
+
+document.getElementById('random-btn')?.addEventListener('click', randomReaction);
+document.getElementById('quiz-btn')?.addEventListener('click', startQuiz);
+document.getElementById('quiz-close')?.addEventListener('click', () => {
+    document.getElementById('quiz-overlay')?.classList.add('hidden');
+});
+
+// after data load refresh stats + fact
+const _origLoad = loadData;
+loadData = async function() {
+    await _origLoad();
+    updateStats();
+    showRandomFact();
+    setInterval(showRandomFact, 20000);
+};
+
 loadData();

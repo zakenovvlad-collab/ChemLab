@@ -65,11 +65,32 @@
                 </div>
             </div>
             <div class="status-panel">
+                <div class="stats-bar">
+                    <span>🔬 Открыто: <b id="stat-found">0</b></span>
+                    <span>📚 Всего реакций: <b id="stat-total">0</b></span>
+                </div>
                 <h3 id="reaction-title">Пустая колба</h3>
                 <p id="reaction-desc">Добавьте два компонента для реакции.</p>
-                <button id="reset-btn" class="action-btn clear">Очистить 🗑️</button>
+                <div class="lab-actions">
+                    <button id="random-btn" class="action-btn secondary">🎲 Случайная реакция</button>
+                    <button id="quiz-btn" class="action-btn secondary">❓ Викторина</button>
+                    <button id="reset-btn" class="action-btn clear">Очистить 🗑️</button>
+                </div>
+                <p class="fact-line" id="fact-line">💡 Загрузка факта…</p>
             </div>
         </main>
+
+        <!-- Викторина -->
+        <div id="quiz-overlay" class="quiz-overlay hidden">
+            <div class="quiz-card">
+                <div class="quiz-badge">Викторина</div>
+                <h3 id="quiz-question">Что получится?</h3>
+                <p id="quiz-equation" class="quiz-eq"></p>
+                <div id="quiz-options" class="quiz-options"></div>
+                <p id="quiz-feedback" class="quiz-feedback"></p>
+                <button id="quiz-close" class="action-btn add">Закрыть</button>
+            </div>
+        </div>
 
         <!-- ТАБЛИЦА МЕНДЕЛЕЕВА -->
         <main id="view-periodic" class="view">

@@ -207,3 +207,74 @@ body {
     0% { transform: translateY(0); opacity: 0.8; }
     100% { transform: translateY(-90px); opacity: 0; }
 }
+
+/* --- Stats & lab actions --- */
+.stats-bar {
+    display: flex; justify-content: center; gap: 16px;
+    font-size: 12px; color: var(--hint); margin-bottom: 8px;
+}
+.stats-bar b { color: var(--accent); }
+.lab-actions {
+    display: flex; flex-direction: column; gap: 8px; margin-top: 10px;
+}
+.action-btn.secondary {
+    background: rgba(52, 152, 219, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(52, 152, 219, 0.35);
+}
+.fact-line {
+    margin: 10px 0 0 !important;
+    font-size: 12px !important;
+    color: #9ab !important;
+    line-height: 1.35 !important;
+    font-style: italic;
+}
+
+/* Flash on reaction */
+.flask-area.flash {
+    animation: flaskFlash 0.7s ease;
+}
+@keyframes flaskFlash {
+    0% { filter: brightness(1); }
+    30% { filter: brightness(1.6) drop-shadow(0 0 18px rgba(241,196,15,0.7)); }
+    100% { filter: brightness(1); }
+}
+
+/* Quiz overlay */
+.quiz-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.65);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+}
+.quiz-overlay.hidden { display: none; }
+.quiz-card {
+    background: #1e2836;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 18px;
+    width: 100%; max-width: 400px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+}
+.quiz-badge {
+    display: inline-block;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--accent); margin-bottom: 8px;
+}
+.quiz-card h3 { margin: 0 0 6px; font-size: 17px; }
+.quiz-eq {
+    font-size: 15px; color: #f1c40f; margin: 0 0 14px; font-weight: 600;
+}
+.quiz-options { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt {
+    text-align: left; padding: 12px 14px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05); color: var(--text);
+    font-size: 14px; cursor: pointer;
+}
+.quiz-opt:active { transform: scale(0.98); }
+.quiz-opt.correct { border-color: #2ecc71; background: rgba(46,204,113,0.15); }
+.quiz-opt.wrong { border-color: #e74c3c; background: rgba(231,76,60,0.12); }
+.quiz-feedback { min-height: 20px; font-size: 13px; margin: 12px 0 8px; }
+.quiz-feedback.ok { color: #2ecc71; }
+.quiz-feedback.bad { color: #e74c3c; }
