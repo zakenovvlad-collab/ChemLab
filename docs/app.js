@@ -592,37 +592,30 @@ loadData = async function() {
 
 
 
+
+
 // ========== СПИРТОВКА ==========
-function toggleBurner() {
-    burnerOn = !burnerOn;
-    const btn = document.getElementById('burner-btn');
-    const flame = document.getElementById('flame-group');
-    const label = document.getElementById('burner-label');
-    const hint = document.getElementById('heat-hint');
+function setBurner(on) {
+    burnerOn = !!on;
+    const lamp = document.getElementById('spirit-lamp');
+    const state = document.getElementById('spirit-state');
+    const toggle = document.getElementById('spirit-toggle');
     const flaskEl = document.querySelector('.flask');
-    if (!btn) return;
-    btn.classList.toggle('lit', burnerOn);
-    if (flame) {
-        flame.classList.toggle('flame-on', burnerOn);
-        flame.classList.toggle('flame-off', !burnerOn);
-    }
-    if (label) label.textContent = burnerOn ? 'Горит' : 'Выкл';
-    if (hint) hint.textContent = burnerOn ? 'Подогрев включён' : 'Подогрев выключен';
-    const panelBtn = document.getElementById('burner-panel-btn');
-    if (panelBtn) panelBtn.textContent = burnerOn ? '🔥 Спиртовка: горит' : '🔥 Спиртовка: выкл';
+    if (lamp) lamp.classList.toggle('on', burnerOn);
+    if (state) state.textContent = burnerOn ? 'Горит — колба нагревается' : 'Потушена';
+    if (toggle) toggle.textContent = burnerOn ? 'Потушить' : 'Зажечь';
     if (flaskEl) flaskEl.classList.toggle('heating', burnerOn);
     updateSteam();
-    // при нагреве усиливаем пузырьки, если в колбе что-то есть
-    if (burnerOn && flask.length >= 1) {
-        spawnBubbles();
-        if (flask.length === 2 && reactionsMap[reactionKey(flask[0], flask[1])]?.bubbles) {
-            spawnBubbles();
-        }
+    if (burnerOn && flask.length >= 1) spawnBubbles();
+    if (descEl && flask.length > 0) {
+        const base = descEl.dataset.base || descEl.textContent.replace(/\s*🔥.*$/, '');
+        descEl.dataset.base = base;
+        descEl.textContent = burnerOn ? (base + ' 🔥 Подогрев.') : base;
     }
-    haptic(burnerOn ? 'medium' : 'light');
-    // обновить текст статуса
-    refreshHeatNote();
+    try { haptic(burnerOn ? 'medium' : 'light'); } catch (_) {}
 }
+
+function toggleBurner() { setBurner(!burnerOn); }
 
 function updateSteam() {
     const flaskEl = document.querySelector('.flask');
@@ -632,45 +625,34 @@ function updateSteam() {
     for (let i = 0; i < 5; i++) {
         const s = document.createElement('div');
         s.className = 'steam';
-        s.style.left = (40 + Math.random() * 20) + '%';
-        s.style.animationDelay = (Math.random() * 1.2) + 's';
-        s.style.animationDuration = (1.2 + Math.random() * 0.8) + 's';
+        s.style.left = (38 + Math.random() * 24) + '%';
+        s.style.animationDelay = (Math.random() * 1.1) + 's';
+        s.style.animationDuration = (1.1 + Math.random() * 0.7) + 's';
         flaskEl.appendChild(s);
     }
 }
 
-function refreshHeatNote() {
-    if (!descEl || flask.length === 0) return;
-    // не затираем описание реакции полностью — добавляем пометку
-    const base = descEl.dataset.base || descEl.textContent;
-    if (!descEl.dataset.base) descEl.dataset.base = base;
-    if (burnerOn) {
-        if (!descEl.textContent.includes('Подогрев')) {
-            descEl.textContent = base + ' 🔥 Подогрев на спиртовке.';
-        }
-    } else {
-        descEl.textContent = descEl.dataset.base || base;
+// делегирование клика — работает всегда
+document.addEventListener('click', (e) => {
+    const t = e.target.closest('#spirit-toggle, #spirit-lamp');
+    if (!t) return;
+    // клик по лампе или кнопке
+    if (e.target.closest('#spirit-toggle') || e.target.closest('.spirit-visual')) {
+        toggleBurner();
     }
-}
+});
 
-// сохранить базовый текст при обновлении колбы
-const _updateFlaskUI_burner = updateFlaskUI;
+
+const __uf = updateFlaskUI;
 updateFlaskUI = function() {
-    _updateFlaskUI_burner();
+    __uf();
     if (descEl) {
-        descEl.dataset.base = descEl.textContent;
+        descEl.dataset.base = descEl.textContent.replace(/\s*🔥.*$/, '');
         if (burnerOn && flask.length > 0) {
-            descEl.textContent = descEl.dataset.base + ' 🔥 Подогрев на спиртовке.';
-            updateSteam();
-            const flaskEl = document.querySelector('.flask');
-            if (flaskEl) flaskEl.classList.add('heating');
-        } else {
+            descEl.textContent = descEl.dataset.base + ' 🔥 Подогрев.';
             updateSteam();
         }
     }
 };
-
-document.getElementById('burner-btn')?.addEventListener('click', toggleBurner);
-document.getElementById('burner-panel-btn')?.addEventListener('click', toggleBurner);
 
 loadData();

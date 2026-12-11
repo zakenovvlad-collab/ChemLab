@@ -355,3 +355,142 @@ body {
 .flask.heating .flask-svg {
     filter: drop-shadow(0 0 10px rgba(255, 152, 0, 0.35));
 }
+
+
+/* --- Спиртовка (новая) --- */
+.spirit-bar {
+    margin: 8px 0 4px;
+}
+.spirit-lamp {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--btn-bg);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 10px 14px;
+}
+.spirit-visual {
+    position: relative;
+    width: 52px;
+    height: 70px;
+    flex-shrink: 0;
+}
+.spirit-flame {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 18px;
+    height: 28px;
+    margin-left: -9px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: radial-gradient(ellipse at 50% 80%, #fff59d 0%, #ff9800 45%, #e65100 100%);
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.2s, transform 0.2s;
+    filter: drop-shadow(0 0 6px #ff9800);
+    z-index: 3;
+    pointer-events: none;
+}
+.spirit-lamp.on .spirit-flame {
+    opacity: 1;
+    transform: scale(1);
+    animation: flameFlicker 0.35s ease-in-out infinite alternate;
+}
+@keyframes flameFlicker {
+    from { transform: scaleY(1) scaleX(1); }
+    to { transform: scaleY(1.12) scaleX(0.9); }
+}
+.spirit-wick {
+    position: absolute;
+    left: 50%;
+    top: 24px;
+    width: 6px;
+    height: 10px;
+    margin-left: -3px;
+    background: #4e342e;
+    border-radius: 2px;
+    z-index: 2;
+}
+.spirit-cap {
+    position: absolute;
+    left: 50%;
+    top: 32px;
+    width: 28px;
+    height: 8px;
+    margin-left: -14px;
+    background: #78909c;
+    border-radius: 3px;
+    z-index: 1;
+}
+.spirit-body {
+    position: absolute;
+    left: 50%;
+    top: 38px;
+    width: 36px;
+    height: 28px;
+    margin-left: -18px;
+    background: linear-gradient(180deg, #b0bec5, #78909c);
+    border-radius: 4px 4px 10px 10px;
+    border: 1px solid #546e7a;
+}
+.spirit-base {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 44px;
+    height: 6px;
+    margin-left: -22px;
+    background: #546e7a;
+    border-radius: 3px;
+}
+.spirit-info { flex: 1; min-width: 0; }
+.spirit-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+}
+.spirit-state {
+    font-size: 12px;
+    color: var(--hint);
+    margin-top: 2px;
+}
+.spirit-lamp.on .spirit-state { color: #ffb74d; }
+.spirit-toggle {
+    flex-shrink: 0;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    background: rgba(255, 152, 0, 0.2);
+    color: #ffb74d;
+    min-width: 96px;
+}
+.spirit-toggle:active { transform: scale(0.97); }
+.spirit-lamp.on .spirit-toggle {
+    background: rgba(231, 76, 60, 0.25);
+    color: #ef9a9a;
+}
+
+.steam {
+    position: absolute;
+    bottom: 55%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.35);
+    animation: steamUp 1.4s ease-out infinite;
+    pointer-events: none;
+    z-index: 4;
+}
+@keyframes steamUp {
+    0% { transform: translateY(0) scale(1); opacity: 0.5; }
+    100% { transform: translateY(-70px) scale(2.2); opacity: 0; }
+}
+.flask.heating .flask-svg {
+    filter: drop-shadow(0 0 10px rgba(255, 152, 0, 0.35));
+}
